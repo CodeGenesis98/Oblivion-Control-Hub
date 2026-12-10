@@ -24,9 +24,9 @@ See [Architecture](docs/architecture/overview.md) and [the roadmap](ROADMAP.md).
 
 ## Repository boundaries
 
-This public repository contains the reusable core, public documentation, schemas, and generic adapters.
+This public repository contains only the reusable core, generic documentation, schemas, and adapters intended for public contribution.
 
-Private workspace configuration, credentials, API keys, personal context, local logs, and proprietary project sources (including NowLock and Keygen) must remain outside this repository. Never commit secrets or private user data.
+Private workspace configuration, credentials, API keys, personal context, local logs, machine-specific details, and unrelated or proprietary project sources must remain outside this repository. Never commit secrets or private user data.
 
 ## Development principles
 
