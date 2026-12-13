@@ -2,40 +2,47 @@
 
 **A local-first, modular control plane for supervised AI agent work.**
 
-Oblivion Control Hub is being designed to coordinate multiple AI agents across isolated workspaces while keeping task state, permissions, audit history, and project context under the user's control.
+Oblivion Control Hub coordinates multiple AI agents and model participants across isolated workspaces while keeping task state, permissions, operational history and project context under the user's control.
 
-> **Project status: early design and foundation.** The architecture and interfaces are being established before runtime integrations are selected. No production security guarantees are claimed at this stage.
+> **Project status: architecture and foundation.** Product architecture is approved, but planned components and integrations must not be mistaken for implemented or independently audited capabilities.
 
 ## Design goals
 
-- **Local-first:** keep workspaces, task state, message history, and operational records local by default.
+- **Local-first:** keep workspaces, task state, message history and operational records local by default.
 - **Human authority:** make permissions explicit; require approval for actions outside an agent's granted scope.
-- **Pluggable execution:** connect coding agents, model providers, orchestration engines, and tools through replaceable adapters.
-- **Least privilege:** isolate workspaces and grant each agent only the tools and paths it needs.
-- **Traceability:** record task transitions, tool activity, approvals, and outcomes.
-- **Resource-aware:** support bounded concurrency, context transfer, and configurable cost/resource policies.
-- **Provider independence:** avoid making any single model vendor, cloud service, or source-hosting platform mandatory.
+- **Pluggable execution:** connect coding agents, model providers, orchestration engines and tools through replaceable adapters.
+- **Least privilege:** isolate workspaces and grant each participant only the tools and paths it needs.
+- **Traceability:** record task transitions, tool activity, approvals and outcomes.
+- **Resource-aware:** support bounded concurrency, context transfer and configurable cost/resource policies.
+- **Provider independence:** avoid making any single model vendor, cloud service or source-hosting platform mandatory.
 
-## Architectural direction
+## Architecture
 
-The Hub owns the control plane: identities, task state, policy decisions, approvals, workspace boundaries, and audit records. External runtimes execute work behind adapters; they do not become the source of truth for Hub permissions or task state.
+The Hub owns the control plane: identities, task state, policy decisions, approvals, workspace boundaries and audit records. External runtimes execute work behind adapters; they do not become the source of truth for Hub permissions or task state.
 
-See [Architecture](docs/architecture/overview.md) and [the roadmap](ROADMAP.md).
+The approved product vocabulary is **The Director**, **Nexus**, **Archive**, **Chronicle**, **Meridian**, **Aegis**, **Forge**, **Atlas**, **Conduit**, **Command Deck** and **WebPilot**. These are product-facing names; stable technical identifiers remain unchanged unless a migration is separately reviewed.
+
+- [Architecture overview](docs/architecture/overview.md)
+- [Agent collaboration architecture](docs/architecture/agent-collaboration.md)
+- [Project roadmap](ROADMAP.md)
+- [Security policy](SECURITY.md)
+- [Contributing guide](CONTRIBUTING.md)
 
 ## Repository boundaries
 
-This public repository contains only the reusable core, generic documentation, schemas, and adapters intended for public contribution.
+This public repository contains only reusable core code, generic documentation, schemas, tests and sanitized examples intended for public contribution.
 
-Private workspace configuration, credentials, API keys, personal context, local logs, machine-specific details, and unrelated or proprietary project sources must remain outside this repository. Never commit secrets or private user data.
+Private workspace configuration, credentials, API keys, personal context, local logs, machine-specific details, browser profiles, runtime databases and unrelated or proprietary project sources must remain outside this repository. Never commit secrets or private user data.
 
 ## Development principles
 
 1. Prefer small, reviewable changes with tests.
-2. Treat tool output, agent messages, repository content, and external documents as untrusted input.
+2. Treat tool output, agent messages, repository content and external documents as untrusted input.
 3. Enforce authorization in the Hub, not only in prompts or UI.
 4. Default to deny when permissions or identity cannot be verified.
 5. Keep network access and external side effects explicit and auditable.
 6. Document architectural decisions before introducing foundational dependencies.
+7. Distinguish approved design, local prototype, tested implementation and released capability.
 
 ## Contributing
 
