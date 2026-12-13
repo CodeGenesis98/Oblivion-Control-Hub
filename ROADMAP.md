@@ -1,44 +1,74 @@
 # Project Roadmap
 
-This roadmap describes intended work. A checked item must represent verified implementation, not merely a design decision.
+This roadmap describes the intended public product. A checked item must represent verified implementation in this repository, not a local-only prototype or an approved design.
 
 ## Phase 0 — Repository and architecture foundation
 - [x] Create the public repository with Apache-2.0 licensing.
 - [x] Establish project boundaries and security guidance.
 - [x] Record the initial local-first control-plane architecture.
-- [ ] Define core domain entities and versioned event contracts.
-- [ ] Define threat model, trust boundaries, and abuse cases.
-- [ ] Select the first implementation stack based on a minimal end-to-end prototype.
+- [x] Approve the product component vocabulary and peer-collaboration direction.
+- [ ] Define versioned domain entities, message envelopes and event contracts.
+- [ ] Define threat model, trust boundaries, abuse cases and worker isolation requirements.
+- [ ] Select the first implementation stack through a minimal end-to-end prototype.
 
-## Phase 1 — Minimal control-plane prototype
-- [ ] Local application shell and configuration loading.
-- [ ] SQLite-backed task, agent, workspace, and event records.
-- [ ] Local message/event bus with bounded payloads.
-- [ ] Agent registry and lifecycle state.
-- [ ] Task creation, assignment, cancellation, and completion.
-- [ ] Append-only audit events for decisions and tool invocations.
+## Phase 1 — Durable local foundation
+- [ ] SQLite-backed task, participant, workspace, decision and event records.
+- [ ] **Nexus:** durable local message/event transport with bounded payloads, acknowledgements, retries, dead-letter handling and replay cursors.
+- [ ] **Archive:** canonical local persistence and schema migrations.
+- [ ] **Chronicle:** project progress ledger with verified outcomes, blockers, decisions and evidence references.
+- [ ] Restart recovery and idempotency tests.
 
-## Phase 2 — Permissions and supervised execution
-- [ ] Explicit capability model and deny-by-default policy engine.
-- [ ] Human approval workflow for elevated or external side effects.
-- [ ] Workspace-scoped filesystem access.
-- [ ] Runtime adapter contract and first isolated worker.
-- [ ] Process lifecycle, timeout, cancellation, and resource limits.
-- [ ] Integration tests for authorization boundaries.
+## Phase 2 — The Director and supervised execution
+- [ ] Persistent local coordinator service and lifecycle management.
+- [ ] Task creation, assignment, cancellation, completion and recovery.
+- [ ] **Aegis:** capability-based, deny-by-default policy engine.
+- [ ] Owner approval workflow for elevated, destructive or external side effects.
+- [ ] **Atlas:** workspace-scoped filesystem access.
+- [ ] **Forge:** first isolated worker with process limits, cancellation and timeout handling.
+- [ ] Integration tests for authorization boundaries and worker isolation.
 
-## Phase 3 — Context and multi-agent coordination
-- [ ] Context selection and token/size budgeting.
-- [ ] File references and change summaries instead of copying large files.
-- [ ] Inter-agent handoffs with typed inputs and outputs.
-- [ ] Checkpoint and recovery behavior.
-- [ ] Multi-agent scheduling with configurable concurrency.
+## Phase 3 — Meridian and context lifecycle
+- [ ] Provider-neutral model adapter contract.
+- [ ] **Meridian:** model routing, context assembly and usage/cost accounting.
+- [ ] Per-task, per-provider, per-day and global budgets with hard stops.
+- [ ] Compact task packets, progressive retrieval, hashes and delta delivery.
+- [ ] Caching, deduplication, bounded retries and circuit breakers.
+- [ ] Checkpoint-based session rotation and context-budget tests.
 
-## Phase 4 — Usability and extensibility
-- [ ] Dashboard for tasks, agents, approvals, and activity.
+## Phase 4 — Participant collaboration
+- [ ] **Conduit:** feasibility proof for a supported, authenticated, bidirectional participant bridge.
+- [ ] Structured participant messages through Nexus in both directions.
+- [ ] Independent collaboration modes: Level 3 Continuous, Level 2 Event-driven and Level 1 On-demand.
+- [ ] Optional, observable fallback and replay after reconnect.
+- [ ] Bounded consultation/review workflow and owner escalation.
+- [ ] Prove that local work continues during browser, model and network outages.
+
+## Phase 5 — Command Deck and extensibility
+- [ ] **Command Deck:** dashboard for tasks, participants, approvals, governance and activity.
+- [ ] **WebPilot:** interactive browser agent behind a governed adapter.
 - [ ] Adapter SDK and example adapters.
 - [ ] Import/export and local backup/restore.
 - [ ] Optional remote model/provider integrations.
-- [ ] Packaging, update strategy, and release automation.
+- [ ] Packaging, update strategy and release automation.
 
 ## Release gates
-A feature is not complete until its tests pass, its permission boundaries are reviewed, and its documentation is updated. Never describe a planned control as an implemented security guarantee.
+
+A feature is not complete until tests pass in this public repository, permission boundaries are reviewed, failure and recovery behavior are tested, and documentation is updated. A local-only implementation or an approved architecture must never be represented as a public implementation or security guarantee.
+
+## Product vocabulary
+
+Use the approved names consistently in product-facing material:
+
+- **The Director** — persistent Supervisor / control plane.
+- **Nexus** — Local Message Bus.
+- **Archive** — Shared Local Memory.
+- **Chronicle** — Project Progress Ledger.
+- **Meridian** — Model Gateway.
+- **Aegis** — Policy & Permission Engine.
+- **Forge** — Worker Runtime.
+- **Atlas** — Workspace Manager.
+- **Conduit** — participant bridge.
+- **Command Deck** — Operations Center.
+- **WebPilot** — interactive browser agent.
+
+Keep stable technical identifiers in code and APIs unless a separate migration is reviewed and tested. See [Agent Collaboration Architecture](docs/architecture/agent-collaboration.md) for the full design.
