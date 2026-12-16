@@ -7,7 +7,8 @@ This roadmap describes the intended public product. A checked item must represen
 - [x] Establish project boundaries and security guidance.
 - [x] Record the initial local-first control-plane architecture.
 - [x] Approve the product component vocabulary and peer-collaboration direction.
-- [ ] Define versioned domain entities, message envelopes and event contracts.
+- [ ] Define the remaining versioned domain entities and event contracts.
+- [~] Publish the first public message contract: Nexus Message Envelope v1 schema and semantics. More event/delivery contracts and public conformance tests remain.
 - [ ] Define threat model, trust boundaries, abuse cases and worker isolation requirements.
 - [ ] Select the first implementation stack through a minimal end-to-end prototype.
 
