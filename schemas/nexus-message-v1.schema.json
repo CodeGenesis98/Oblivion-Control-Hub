@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/CodeGenesis98/Oblivion-Control-Hub/main/schemas/nexus-message-v1.schema.json",
+  "title": "Nexus Message Envelope v1",
+  "description": "Portable producer-to-Nexus message contract. Delivery metadata and claim credentials are assigned separately by the receiving transport.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["idempotency_key", "conversation_id", "from", "to", "type", "payload"],
+  "properties": {
+    "schema_version": {"type": "integer", "const": 1, "default": 1},
+    "idempotency_key": {"type": "string", "minLength": 64, "maxLength": 64, "pattern": "^[a-f0-9]{64}$"},
+    "conversation_id": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"},
+    "task_id": {"type": ["string", "null"], "maxLength": 128, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"},
+    "correlation_id": {"type": ["string", "null"], "maxLength": 80, "pattern": "^[A-Za-z0-9][A-Za-z0-9:_-]{0,79}$"},
+    "from": {"type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[A-Za-z0-9][A-Za-z0-9:_-]{0,79}$"},
+    "to": {"type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[A-Za-z0-9][A-Za-z0-9:_-]{0,79}$"},
+    "type": {"type": "string", "enum": ["TASK_REQUEST", "TASK_PROGRESS", "TASK_RESULT", "CONSULTATION_REQUEST", "CONSULTATION_RESPONSE", "DECISION_PROPOSED", "DECISION_FINAL", "RECOVERY_PROPOSAL", "RECOVERY_APPROVED", "RECOVERY_DENIED", "SYSTEM_NOTICE"]},
+    "priority": {"type": "string", "enum": ["LOW", "NORMAL", "HIGH", "CRITICAL"], "default": "NORMAL"},
+    "expires_at": {"type": "string", "format": "date-time", "description": "Absolute expiry time. Runtime validation applies the allowed future window."},
+    "max_attempts": {"type": "integer", "minimum": 1, "maximum": 10, "default": 5},
+    "payload": {"$ref": "#/$defs/payloadObject"}
+  },
+  "$defs": {
+    "jsonValue": {
+      "oneOf": [
+        {"type": "null"},
+        {"type": "boolean"},
+        {"type": "number"},
+        {"type": "string", "maxLength": 4000},
+        {"type": "array", "maxItems": 100, "items": {"$ref": "#/$defs/jsonValue"}},
+        {"$ref": "#/$defs/payloadObject"}
+      ]
+    },
+    "payloadObject": {"type": "object", "maxProperties": 100, "propertyNames": {"maxLength": 100}, "additionalProperties": {"$ref": "#/$defs/jsonValue"}}
+  },
+  "x-runtime-constraints": {
+    "max_payload_bytes": 16384,
+    "max_payload_depth": 8,
+    "default_ttl_seconds": 86400,
+    "maximum_ttl_seconds": 604800,
+    "minimum_future_expiry_seconds": 60,
+    "reject_secret_shaped_property_names": true,
+    "reject_bearer_token_markers": true,
+    "reject_pem_private_key_markers": true,
+    "note": "The payload secret-marker filters are defence in depth, not a complete DLP or data-classification system."
+  }
+}
