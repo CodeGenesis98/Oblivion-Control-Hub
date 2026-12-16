@@ -49,7 +49,7 @@ This roadmap describes the intended public product. A checked item must represen
 ## Phase 5 — Command Deck and extensibility
 - [ ] **Command Deck:** dashboard for tasks, participants, approvals, governance and activity.
 - [ ] **WebPilot:** interactive browser agent behind a governed adapter.
-- [ ] Adapter SDK and example adapters.
+- [~] Deliver the first portable Adapter Kit reference package on the current development branch: seven-method adapter contract, bounded/minimized task packet and simulation-only reference adapter. Fourteen dedicated tests pass on Node 22/24; the 154-test clean-checkout public suite, npm audit (zero vulnerabilities) and isolated consumer installs pass locally. GitHub Actions run 49900276071 passed both Node 22 and 24. PR #6 remains Draft/unmerged. This is not yet a full Adapter SDK, OS isolation layer or provider/platform adapter suite; registry publication is a separate release gate.
 - [ ] Import/export and local backup/restore.
 - [ ] Optional remote model/provider integrations.
 - [ ] Packaging, update strategy and release automation.
