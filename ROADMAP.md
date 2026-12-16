@@ -17,7 +17,7 @@ This roadmap describes the intended public product. A checked item must represen
 
 ## Phase 1 — Durable local foundation
 - [ ] SQLite-backed task, participant, workspace, decision and event records.
-- [ ] **Nexus:** durable local message/event transport with bounded payloads, acknowledgements, retries, dead-letter handling and replay cursors.
+- [~] **Nexus SQLite Queue:** a standalone, host-injected queue package is under development on `feat/nexus-sqlite-queue`. It consumes the canonical Nexus Envelope validator and includes namespaced schema versioning, idempotent enqueue, recipient listing, priority batch claims, strict cursor claims, hashed leases, conditional token-bound ACK/release, retry/backoff, expiry and dead-letter behavior. Twenty-one focused tests pass on Node 22/24, including a two-connection stale-lease race between release's read/update, stale-token ACK/release rejection, schema-failure rollback and bounded error redaction. It is not yet merged; full clean-checkout CI/consumer verification and integration with the Director/legacy queue remain outstanding.
 - [ ] **Archive:** canonical local persistence and schema migrations.
 - [~] **Chronicle contract:** portable checkpoint input schema and deterministic state-hash validator are implemented in `@oblivion-control-hub/chronicle-contract@0.1.0` (merged in `d0c9c436e3931b8cb18e288dc45f2f4b2746e853`). Persistence, append-only sequencing, receipt reconciliation and recovery orchestration remain service-layer work. The complete project progress ledger is not implemented.
 - [ ] Restart recovery and idempotency tests.
