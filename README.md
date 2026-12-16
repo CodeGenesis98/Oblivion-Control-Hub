@@ -26,7 +26,7 @@ The approved product vocabulary is **The Director**, **Nexus**, **Archive**, **C
 - [Agent collaboration architecture](docs/architecture/agent-collaboration.md)
 - [Nexus Message Envelope v1](docs/contracts/nexus-message-v1.md)
 - [Nexus Envelope validation package](packages/nexus-envelope/README.md)
-- [Nexus SQLite Queue package](packages/nexus-sqlite-queue/README.md) (under review on a development branch)
+- [Nexus SQLite Queue package](packages/nexus-sqlite-queue/README.md)
 - [Chronicle Checkpoint v1](docs/contracts/chronicle-checkpoint-v1.md)
 - [Chronicle checkpoint contract package](packages/chronicle-contract/README.md)
 - [Adapter Kit v1 contract](docs/contracts/adapter-kit-v1.md)
@@ -68,7 +68,7 @@ npm run test:contracts
 
 The test suite covers the Nexus and Chronicle Draft 2020-12 schemas, shared/negative/boundary vectors, dependency-free reference packages and runtime constraints that are not all expressible as ordinary JSON Schema assertions.
 
-The public `main` branch contains the dependency-free Nexus envelope, Adapter Kit and Chronicle checkpoint contract packages. Their merged CI runs passed on Node.js 22 and 24. A separate Nexus SQLite Queue package is under development; it injects the canonical envelope normalizer and a host-owned SQLite connection, and is not yet merged or released. The Chronicle package validates and hashes checkpoint input only; it does not implement persistence, recovery decisions or execution authorization. None of the npm packages has been published to a registry; registry publication remains a separate release decision.
+The public `main` branch contains the dependency-free Nexus envelope, Nexus SQLite Queue, Adapter Kit and Chronicle checkpoint contract packages. The Nexus SQLite Queue is a host-injected queue/store component that uses the canonical envelope normalizer; it is not yet wired to the live Hub database or Director receipt/cursor service and does not migrate legacy queue data. GitHub Actions run 49912521627 passed Node 22 and 24 after the queue merge. The Chronicle package validates and hashes checkpoint input only; it does not implement Chronicle persistence, recovery decisions or execution authorization. None of the npm packages has been published to a registry; registry publication remains a separate release decision.
 
 ## Contributing
 
