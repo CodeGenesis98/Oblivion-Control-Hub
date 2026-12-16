@@ -1,0 +1,25 @@
+{
+  "name": "@oblivion-control-hub/adapter-kit",
+  "version": "0.1.0",
+  "description": "Dependency-free adapter contract and simulation reference adapter for Oblivion Control Hub.",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "main": "./index.cjs",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "require": "./index.cjs",
+      "default": "./index.cjs"
+    }
+  },
+  "files": [
+    "README.md",
+    "LICENSE",
+    "index.cjs",
+    "index.d.ts"
+  ],
+  "sideEffects": false
+}

@@ -26,6 +26,8 @@ The approved product vocabulary is **The Director**, **Nexus**, **Archive**, **C
 - [Agent collaboration architecture](docs/architecture/agent-collaboration.md)
 - [Nexus Message Envelope v1](docs/contracts/nexus-message-v1.md)
 - [Nexus Envelope validation package](packages/nexus-envelope/README.md)
+- [Adapter Kit v1 contract](docs/contracts/adapter-kit-v1.md)
+- [Adapter Kit package](packages/adapter-kit/README.md)
 - [Project roadmap](ROADMAP.md)
 - [Security policy](SECURITY.md)
 - [Contributing guide](CONTRIBUTING.md)
