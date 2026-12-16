@@ -76,6 +76,10 @@ Consumers acknowledge only after the corresponding processing result is durably 
 - Provider-specific content belongs inside a task-specific payload contract, not in this transport envelope.
 - The transport remains provider- and runtime-neutral.
 
+## Conformance smoke test
+
+The public repository includes a sanitized example at `examples/nexus-message-v1.json` and a dependency-free contract smoke test at `tests/contracts/nexus-message-v1.test.cjs`. Run it from the repository root with `node --test tests/contracts/nexus-message-v1.test.cjs`. It checks the public schema version, required/allowed field set, enum membership, example envelope, and explicit runtime limits. It is a contract smoke test, not a substitute for a full JSON Schema validator or an implementation security audit.
+
 ## Implementation boundary
 
 The public contract describes the portable interface, not a specific local database schema or owner configuration. Implementations may use different storage and transports provided they preserve the envelope, idempotency, expiry, bounded payload and delivery semantics.
