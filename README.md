@@ -24,6 +24,7 @@ The approved product vocabulary is **The Director**, **Nexus**, **Archive**, **C
 
 - [Architecture overview](docs/architecture/overview.md)
 - [Agent collaboration architecture](docs/architecture/agent-collaboration.md)
+- [Nexus Message Envelope v1](docs/contracts/nexus-message-v1.md)
 - [Project roadmap](ROADMAP.md)
 - [Security policy](SECURITY.md)
 - [Contributing guide](CONTRIBUTING.md)
