@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "idempotency_key": "0000000000000000000000000000000000000000000000000000000000000000",
+  "conversation_id": "example-conversation",
+  "task_id": "task-example-1",
+  "correlation_id": "example-handoff-1",
+  "from": "example-producer",
+  "to": "director",
+  "type": "TASK_REQUEST",
+  "priority": "NORMAL",
+  "max_attempts": 5,
+  "payload": {
+    "kind": "EXAMPLE_TASK_REQUEST",
+    "objective": "Review a small public example and return a bounded result.",
+    "constraints": ["read-only", "no external side effects"]
+  }
+}
