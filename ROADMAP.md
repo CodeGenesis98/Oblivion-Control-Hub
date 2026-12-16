@@ -14,8 +14,6 @@ This roadmap describes the intended public product. A checked item must represen
 - [ ] Define threat model, trust boundaries, abuse cases and worker isolation requirements.
 - [ ] Select the first implementation stack through a minimal end-to-end prototype.
 
-**Current PR status:** these verified contract/CI/module changes are present on public branch `feat/nexus-v1-conformance` in Draft PR #5. PR #5 is not merged; public `main` remains unchanged. Registry publication and product release are separate approval gates.
-
 ## Phase 1 — Durable local foundation
 - [ ] SQLite-backed task, participant, workspace, decision and event records.
 - [ ] **Nexus:** durable local message/event transport with bounded payloads, acknowledgements, retries, dead-letter handling and replay cursors.

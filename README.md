@@ -63,7 +63,7 @@ npm run test:contracts
 
 The test suite validates the Draft 2020-12 schema, shared positive/negative/boundary vectors, and the additional runtime constraints declared by the contract. Runtime limits are not all expressible as ordinary JSON Schema assertions.
 
-The working branch also contains a small, dependency-free CommonJS package at packages/nexus-envelope. It has passed an isolated local tarball-install smoke test; it is not yet published as a release and no remote CI result is claimed.
+The public branch contains a small, dependency-free CommonJS package at `packages/nexus-envelope`. It passed an isolated consumer install and API/security-boundary smoke test. GitHub Actions run 49897967929 completed successfully on Node.js 22 and 24. The package has not been published to a registry; registry publication remains a separate release decision.
 
 ## Contributing
 
