@@ -8,7 +8,9 @@ This roadmap describes the intended public product. A checked item must represen
 - [x] Record the initial local-first control-plane architecture.
 - [x] Approve the product component vocabulary and peer-collaboration direction.
 - [ ] Define the remaining versioned domain entities and event contracts.
-- [~] Publish the first public message contract: Nexus Message Envelope v1 schema and semantics. More event/delivery contracts and public conformance tests remain.
+- [~] Publish the first public message contract: Nexus Message Envelope v1 schema and semantics. Draft 2020-12 validation, 62 shared positive/negative/runtime-boundary vectors and private implementation parity pass locally. Clean-checkout Node 22.24.0 and 24.23.0 each pass all 140 tests; remote GitHub Actions evidence is still pending.
+- [~] Configure clean-checkout GitHub Actions for Node 22 and 24. Workflow is present locally. Both matrix legs have been reproduced from a clean checkout locally; a live Actions run is not yet evidenced.
+- [~] Build the first reusable Nexus envelope validator/normalizer package. Dependency-free `@oblivion-control-hub/nexus-envelope@0.1.0` packs as six intended files, installs in a separate consumer on Node 22, and passes API/security-boundary smoke tests. The full contract suite passes 140/140 on Node 22/24; npm audit reports zero vulnerabilities. CI and registry release remain pending.
 - [ ] Define threat model, trust boundaries, abuse cases and worker isolation requirements.
 - [ ] Select the first implementation stack through a minimal end-to-end prototype.
 

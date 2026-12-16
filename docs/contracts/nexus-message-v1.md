@@ -76,9 +76,28 @@ Consumers acknowledge only after the corresponding processing result is durably 
 - Provider-specific content belongs inside a task-specific payload contract, not in this transport envelope.
 - The transport remains provider- and runtime-neutral.
 
-## Conformance smoke test
+## Conformance and runtime validation
 
-The public repository includes a sanitized example at `examples/nexus-message-v1.json` and a dependency-free contract smoke test at `tests/contracts/nexus-message-v1.test.cjs`. Run it from the repository root with `node --test tests/contracts/nexus-message-v1.test.cjs`. It checks the public schema version, required/allowed field set, enum membership, example envelope, and explicit runtime limits. It is a contract smoke test, not a substitute for a full JSON Schema validator or an implementation security audit.
+The public repository includes a sanitized example at `examples/nexus-message-v1.json`, a schema smoke test at `tests/contracts/nexus-message-v1.test.cjs`, and full conformance tests at `tests/contracts/nexus-message-v1.conformance.test.cjs`.
+
+The conformance suite validates the schema with Ajv against JSON Schema Draft 2020-12 and enables the standard `date-time` format through `ajv-formats`. It consumes the shared vectors in `tests/contracts/nexus-message-v1.vectors.json`, covering accepted envelopes, malformed fields, unsupported values, and boundary cases.
+
+The schema's `x-runtime-constraints` extension describes checks that are not ordinary JSON Schema assertions: the 16 KiB serialized payload limit, depth/array/object/property limits, secret-shaped property names and content markers, and expiry relative to a supplied reference time. The test validator evaluates these constraints separately after schema validation.
+
+Run the suite from a clean checkout with:
+
+```sh
+npm ci
+npm test
+```
+
+The conformance suite improves contract correctness; it is not a complete DLP control, authorization system, transport implementation or security audit.
+
+## Reference validation package
+
+The working branch includes a dependency-free CommonJS reference package at `packages/nexus-envelope`. It exposes `normalizeEnvelope`, `validateEnvelope`, the allowed message/priority values, the v1 defaults/limits and the packaged schema. The package does not create queues or storage and does not perform authorization, transport, acknowledgement, worker dispatch or persistence.
+
+The package ships its own schema file so it can be installed independently. The conformance suite asserts semantic equality with the canonical repository schema and compares the package's output/error codes with the active local implementation. A local tarball was installed into a separate temporary project and its API smoke test passed. The package has not been published to a registry or released.
 
 ## Implementation boundary
 

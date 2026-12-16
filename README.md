@@ -25,6 +25,7 @@ The approved product vocabulary is **The Director**, **Nexus**, **Archive**, **C
 - [Architecture overview](docs/architecture/overview.md)
 - [Agent collaboration architecture](docs/architecture/agent-collaboration.md)
 - [Nexus Message Envelope v1](docs/contracts/nexus-message-v1.md)
+- [Nexus Envelope validation package](packages/nexus-envelope/README.md)
 - [Project roadmap](ROADMAP.md)
 - [Security policy](SECURITY.md)
 - [Contributing guide](CONTRIBUTING.md)
@@ -44,6 +45,25 @@ Private workspace configuration, credentials, API keys, personal context, local 
 5. Keep network access and external side effects explicit and auditable.
 6. Document architectural decisions before introducing foundational dependencies.
 7. Distinguish approved design, local prototype, tested implementation and released capability.
+
+## Run public tests
+
+A clean checkout can run the public contract suite with Node.js 22 or 24:
+
+```sh
+npm ci
+npm test
+```
+
+To run only the Nexus contract suite:
+
+```sh
+npm run test:contracts
+```
+
+The test suite validates the Draft 2020-12 schema, shared positive/negative/boundary vectors, and the additional runtime constraints declared by the contract. Runtime limits are not all expressible as ordinary JSON Schema assertions.
+
+The working branch also contains a small, dependency-free CommonJS package at packages/nexus-envelope. It has passed an isolated local tarball-install smoke test; it is not yet published as a release and no remote CI result is claimed.
 
 ## Contributing
 

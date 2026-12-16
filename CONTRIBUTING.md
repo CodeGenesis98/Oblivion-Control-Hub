@@ -9,6 +9,17 @@ Thanks for your interest in Oblivion Control Hub. The project is in an early arc
 - Keep pull requests focused and reasonably small.
 - Do not include secrets, private user data, local databases, or proprietary workspace files.
 
+## Local verification
+
+Use Node.js 22 or 24. From the repository root, run:
+
+```sh
+npm ci
+npm test
+```
+
+The Nexus contract subset can be run with `npm run test:contracts`.
+
 ## Engineering expectations
 
 - Validate inputs at process and adapter boundaries.

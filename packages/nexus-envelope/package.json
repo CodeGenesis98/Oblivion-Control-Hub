@@ -1,0 +1,27 @@
+{
+  "name": "@oblivion-control-hub/nexus-envelope",
+  "version": "0.1.0",
+  "description": "Dependency-free validation and normalization for the Oblivion Nexus Message Envelope v1.",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "main": "./index.cjs",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "require": "./index.cjs",
+      "default": "./index.cjs"
+    },
+    "./schema": "./nexus-message-v1.schema.json"
+  },
+  "files": [
+    "README.md",
+    "LICENSE",
+    "index.cjs",
+    "index.d.ts",
+    "nexus-message-v1.schema.json"
+  ],
+  "sideEffects": false
+}
