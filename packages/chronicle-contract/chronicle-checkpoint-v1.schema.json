@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/CodeGenesis98/Oblivion-Control-Hub/main/schemas/chronicle-checkpoint-v1.schema.json",
+  "title": "Chronicle Checkpoint v1",
+  "description": "Portable checkpoint input contract. Persistence, receipt validation, recovery decisions and dispatch authorization are separate responsibilities.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["checkpoint_type", "phase", "resume_policy", "idempotency_key"],
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1, "default": 1 },
+    "checkpoint_type": { "type": "string", "enum": ["PROGRESS", "PRE_DISPATCH", "POST_DISPATCH", "POST_STEP", "PRE_SHUTDOWN", "RECOVERY"] },
+    "phase": { "type": "string", "minLength": 1, "maxLength": 100 },
+    "resume_policy": { "type": "string", "enum": ["SAFE_READ_ONLY", "IDEMPOTENT_ONLY", "OWNER_REVIEW", "NEVER"] },
+    "idempotency_key": { "type": "string", "minLength": 64, "maxLength": 64, "pattern": "^[a-f0-9]{64}$" },
+    "source_run_id": { "type": ["string", "null"], "maxLength": 128, "pattern": "^[A-Za-z0-9_-]{1,128}$" },
+    "state": { "$ref": "#/$defs/checkpointState" }
+  },
+  "$defs": {
+    "completedStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["step_id", "summary", "status"],
+      "properties": {
+        "step_id": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "status": { "type": "string", "enum": ["VERIFIED", "COMPLETED", "SKIPPED"] },
+        "verification_ref": { "type": ["string", "null"], "minLength": 1, "maxLength": 240 }
+      }
+    },
+    "activeStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["step_id", "summary", "status"],
+      "properties": {
+        "step_id": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "status": { "type": "string", "enum": ["PENDING", "RUNNING", "BLOCKED"] },
+        "verification_ref": { "type": ["string", "null"], "minLength": 1, "maxLength": 240 }
+      }
+    },
+    "verifiedOutputRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "ref"],
+      "properties": {
+        "kind": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "ref": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "sha256": { "type": ["string", "null"], "pattern": "^[a-f0-9]{64}$" }
+      }
+    },
+    "checkpointState": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "objective": { "type": ["string", "null"], "maxLength": 800 },
+        "completed_steps": { "type": "array", "maxItems": 50, "items": { "$ref": "#/$defs/completedStep" } },
+        "active_step": { "oneOf": [{ "$ref": "#/$defs/activeStep" }, { "type": "null" }] },
+        "pending_operation_keys": {
+          "type": "array",
+          "maxItems": 50,
+          "items": { "type": "string", "minLength": 64, "maxLength": 64, "pattern": "^[a-f0-9]{64}$" }
+        },
+        "verified_output_refs": { "type": "array", "maxItems": 50, "items": { "$ref": "#/$defs/verifiedOutputRef" } },
+        "blockers": { "type": "array", "maxItems": 30, "items": { "type": "string", "minLength": 1, "maxLength": 500 } },
+        "next_action": { "type": ["string", "null"], "maxLength": 500 },
+        "progress_percent": { "type": "number", "minimum": 0, "maximum": 100 },
+        "context_refs": { "type": "array", "maxItems": 50, "items": { "type": "string", "minLength": 1, "maxLength": 240 } }
+      }
+    }
+  },
+  "x-runtime-constraints": {
+    "reject_secret_assignment_markers": true,
+    "reject_bearer_token_markers": true,
+    "plain_json_data_only": true,
+    "reject_accessors_without_invocation": true,
+    "reject_symbol_and_non_enumerable_properties": true,
+    "reject_sparse_and_augmented_arrays": true,
+    "reject_custom_prototypes": true,
+    "state_hash_excludes_idempotency_key": true,
+    "string_length_unit": "UTF-16 code units (Node.js string length)",
+    "note": "The marker filter is defense in depth, not a complete DLP or data-classification system. Source-run and operation-receipt ownership must be checked by the persistence/service layer."
+  }
+}

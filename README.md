@@ -26,6 +26,8 @@ The approved product vocabulary is **The Director**, **Nexus**, **Archive**, **C
 - [Agent collaboration architecture](docs/architecture/agent-collaboration.md)
 - [Nexus Message Envelope v1](docs/contracts/nexus-message-v1.md)
 - [Nexus Envelope validation package](packages/nexus-envelope/README.md)
+- [Chronicle Checkpoint v1](docs/contracts/chronicle-checkpoint-v1.md)
+- [Chronicle checkpoint contract package](packages/chronicle-contract/README.md)
 - [Adapter Kit v1 contract](docs/contracts/adapter-kit-v1.md)
 - [Adapter Kit package](packages/adapter-kit/README.md)
 - [Project roadmap](ROADMAP.md)
@@ -57,15 +59,15 @@ npm ci
 npm test
 ```
 
-To run only the Nexus contract suite:
+To run the public contract and package tests:
 
 ```sh
 npm run test:contracts
 ```
 
-The test suite validates the Draft 2020-12 schema, shared positive/negative/boundary vectors, and the additional runtime constraints declared by the contract. Runtime limits are not all expressible as ordinary JSON Schema assertions.
+The test suite covers the Nexus and Chronicle Draft 2020-12 schemas, shared/negative/boundary vectors, dependency-free reference packages and runtime constraints that are not all expressible as ordinary JSON Schema assertions.
 
-The public branch contains a small, dependency-free CommonJS package at `packages/nexus-envelope`. It passed an isolated consumer install and API/security-boundary smoke test. GitHub Actions run 49897967929 completed successfully on Node.js 22 and 24. The package has not been published to a registry; registry publication remains a separate release decision.
+The public `main` branch contains the dependency-free Nexus envelope and Adapter Kit packages. Post-merge GitHub Actions run 49900692868 passed on Node.js 22 and 24. The Chronicle checkpoint contract package is being reviewed on its own development branch; it validates and hashes checkpoint input only, not persistence or recovery authorization. None of the npm packages has been published to a registry; registry publication remains a separate release decision.
 
 ## Contributing
 

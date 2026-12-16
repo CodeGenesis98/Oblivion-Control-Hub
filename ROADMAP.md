@@ -11,6 +11,7 @@ This roadmap describes the intended public product. A checked item must represen
 - [x] Publish the first public message contract: Nexus Message Envelope v1 schema and semantics. Draft 2020-12 validation, 62 shared positive/negative/runtime-boundary vectors and private implementation parity pass. Clean-checkout Node 22.24.0 and 24.23.0 each pass all 140 tests; GitHub Actions run 49894185194 completed successfully on both Node 22 and Node 24.
 - [x] Configure clean-checkout GitHub Actions for Node 22 and 24. GitHub Actions run 49894185194 completed successfully; both matrix jobs passed checkout, setup, `npm ci` and `npm test`.
 - [x] Build the first reusable Nexus envelope validator/normalizer package. Dependency-free `@oblivion-control-hub/nexus-envelope@0.1.0` packs as six intended files, installs in a separate consumer on Node 22, and passes API/security-boundary smoke tests. The full contract suite passes 140/140 on Node 22/24; npm audit reports zero vulnerabilities. Registry publication is a separate release gate and has intentionally not occurred.
+- [~] Define the portable Chronicle Checkpoint v1 input contract and reference validator. The local-only development branch contains the Draft 2020-12 schema and a zero-runtime-dependency `@oblivion-control-hub/chronicle-contract@0.1.0` candidate; 22 focused tests pass on Node 22 and 24. Persistence, sequence allocation, source-run/receipt ownership, recovery assessment and dispatch authorization remain explicitly outside this package. Remote CI and review are pending.
 - [ ] Define threat model, trust boundaries, abuse cases and worker isolation requirements.
 - [ ] Select the first implementation stack through a minimal end-to-end prototype.
 
@@ -18,7 +19,7 @@ This roadmap describes the intended public product. A checked item must represen
 - [ ] SQLite-backed task, participant, workspace, decision and event records.
 - [ ] **Nexus:** durable local message/event transport with bounded payloads, acknowledgements, retries, dead-letter handling and replay cursors.
 - [ ] **Archive:** canonical local persistence and schema migrations.
-- [ ] **Chronicle:** project progress ledger with verified outcomes, blockers, decisions and evidence references.
+- [~] **Chronicle contract:** portable checkpoint input schema and deterministic state-hash validator are in the current development branch; persistence, append-only sequencing, receipt reconciliation and recovery orchestration remain local/service-layer work. The complete project progress ledger is not implemented.
 - [ ] Restart recovery and idempotency tests.
 
 ## Phase 2 — The Director and supervised execution
@@ -49,7 +50,7 @@ This roadmap describes the intended public product. A checked item must represen
 ## Phase 5 — Command Deck and extensibility
 - [ ] **Command Deck:** dashboard for tasks, participants, approvals, governance and activity.
 - [ ] **WebPilot:** interactive browser agent behind a governed adapter.
-- [~] Deliver the first portable Adapter Kit reference package on the current development branch: seven-method adapter contract, bounded/minimized task packet and simulation-only reference adapter. Fourteen dedicated tests pass on Node 22/24; the 154-test clean-checkout public suite, npm audit (zero vulnerabilities) and isolated consumer installs pass locally. GitHub Actions run 49900276071 passed both Node 22 and 24. PR #6 remains Draft/unmerged. This is not yet a full Adapter SDK, OS isolation layer or provider/platform adapter suite; registry publication is a separate release gate.
+- [x] Deliver the first portable Adapter Kit reference package: seven-method adapter contract, bounded/minimized task packet and simulation-only reference adapter. Fourteen dedicated tests pass on Node 22/24; the 154-test clean-checkout public suite, npm audit (zero vulnerabilities) and isolated consumer installs pass locally. PR #6 is merged as `2248ee9aa7bbbb4a52614b9a9ba8993e443b5c43`; post-merge GitHub Actions run `49900692868` passed both Node 22 and 24. This is not yet a full Adapter SDK, OS isolation layer or provider/platform adapter suite; registry publication is a separate release gate.
 - [ ] Import/export and local backup/restore.
 - [ ] Optional remote model/provider integrations.
 - [ ] Packaging, update strategy and release automation.
