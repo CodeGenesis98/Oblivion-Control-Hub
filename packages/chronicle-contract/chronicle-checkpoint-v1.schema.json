@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/CodeGenesis98/Oblivion-Control-Hub/main/schemas/chronicle-checkpoint-v1.schema.json",
+  "$id": "https://raw.githubusercontent.com/CodeGenesis98/Oblivion-Control-Hub/main/packages/chronicle-contract/chronicle-checkpoint-v1.schema.json",
   "title": "Chronicle Checkpoint v1",
   "description": "Portable checkpoint input contract. Persistence, receipt validation, recovery decisions and dispatch authorization are separate responsibilities.",
   "type": "object",
@@ -78,6 +78,7 @@
     "reject_custom_prototypes": true,
     "state_hash_excludes_idempotency_key": true,
     "string_length_unit": "UTF-16 code units (Node.js string length)",
+    "json_schema_max_length_unit": "Unicode code points; the reference runtime additionally applies UTF-16 code-unit caps",
     "note": "The marker filter is defense in depth, not a complete DLP or data-classification system. Source-run and operation-receipt ownership must be checked by the persistence/service layer."
   }
 }

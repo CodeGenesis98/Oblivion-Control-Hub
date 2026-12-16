@@ -44,7 +44,7 @@ These are persistence, orchestration, policy and execution responsibilities. Kee
 - progress: finite number from 0 through 100;
 - context references: 50 strings of up to 240 characters.
 
-The JSON Schema is packaged with the module. Runtime-only secret-marker checks and canonical hashing are tested separately.
+The reference runtime measures string limits in Node.js UTF-16 code units to preserve parity with the existing local implementation. JSON Schema `maxLength` measures Unicode code points, so the schema may admit an astral-Unicode string that the runtime normalizer subsequently rejects. Consumers must apply the runtime validator after schema validation. Runtime-only secret-marker checks and canonical hashing are tested separately.
 
 ## Installation
 

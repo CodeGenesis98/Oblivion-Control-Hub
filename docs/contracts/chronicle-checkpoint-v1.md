@@ -25,7 +25,7 @@ Resume policies: SAFE_READ_ONLY, IDEMPOTENT_ONLY, OWNER_REVIEW and NEVER.
 
 ## State model
 
-The optional state is a strict object with these fields. String bounds use Node.js UTF-16 code-unit length for parity with the existing local checkpoint implementation:
+The optional state is a strict object with these fields. The reference runtime applies Node.js UTF-16 code-unit limits for parity with the existing local checkpoint implementation. JSON Schema `maxLength` counts Unicode code points, so schema validation alone is not sufficient for strings containing astral Unicode characters; always run the reference normalizer after schema validation:
 - objective (up to 800 characters);
 - completed_steps (up to 50 VERIFIED/COMPLETED/SKIPPED records);
 - active_step (one PENDING/RUNNING/BLOCKED record, or null);
