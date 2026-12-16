@@ -1,0 +1,16 @@
+{
+  "name": "oblivion-control-hub-public-contracts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Public contract validation and conformance tests for Oblivion Control Hub.",
+  "license": "Apache-2.0",
+  "engines": { "node": ">=22.0.0" },
+  "scripts": {
+    "test": "node --test",
+    "test:contracts": "node --test tests/contracts/*.test.cjs"
+  },
+  "devDependencies": {
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1"
+  }
+}
