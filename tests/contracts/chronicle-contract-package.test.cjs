@@ -74,8 +74,9 @@ test('the module imports only Node crypto and exposes no runtime I/O adapters', 
   assert.doesNotMatch(source, /\bprocess\.(?:env|kill|cwd|chdir)\b/);
 });
 
-test('schema uses JSON Schema Draft 2020-12 and compiles strictly', () => {
+test('schema uses JSON Schema Draft 2020-12, a resolvable public ID and strict compilation', () => {
   assert.equal(schema.$schema, 'https://json-schema.org/draft/2020-12/schema');
+  assert.equal(schema.$id, 'https://raw.githubusercontent.com/CodeGenesis98/Oblivion-Control-Hub/main/packages/chronicle-contract/chronicle-checkpoint-v1.schema.json');
   assert.equal(schema.additionalProperties, false);
   assert.equal(validateSchema(validInput()), true);
 });
@@ -148,9 +149,10 @@ test('trims text and applies the documented Node.js UTF-16 code-unit boundary', 
   }));
   assert.equal(normalized.phase, 'phase');
   assert.equal(normalized.state.objective.length, 800);
-  expectCode(() => api.normalizeCheckpointInput(validInput({
-    state: { objective: '😀'.repeat(401) },
-  })), 'INVALID_OBJECTIVE');
+  const astralOverRuntimeLimit = validInput({ state: { objective: '😀'.repeat(401) } });
+  assert.equal(validateSchema(astralOverRuntimeLimit), true,
+    'JSON Schema maxLength counts Unicode code points, not UTF-16 code units');
+  expectCode(() => api.normalizeCheckpointInput(astralOverRuntimeLimit), 'INVALID_OBJECTIVE');
 });
 
 test('accepts nullable optional source-run, active-step and output hash fields', () => {
@@ -337,4 +339,6 @@ test('schema runtime extensions define the implementation-only rules', () => {
   assert.equal(limits.reject_bearer_token_markers, true);
   assert.equal(limits.reject_accessors_without_invocation, true);
   assert.equal(limits.state_hash_excludes_idempotency_key, true);
+  assert.match(limits.json_schema_max_length_unit, /Unicode code points/);
+  assert.match(limits.string_length_unit, /UTF-16 code units/);
 });
