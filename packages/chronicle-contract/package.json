@@ -1,0 +1,27 @@
+{
+  "name": "@oblivion-control-hub/chronicle-contract",
+  "version": "0.1.0",
+  "description": "Dependency-free validation and canonical hashing for the Chronicle checkpoint v1 contract.",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "main": "./index.cjs",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "require": "./index.cjs",
+      "default": "./index.cjs"
+    },
+    "./schema": "./chronicle-checkpoint-v1.schema.json"
+  },
+  "files": [
+    "README.md",
+    "LICENSE",
+    "index.cjs",
+    "index.d.ts",
+    "chronicle-checkpoint-v1.schema.json"
+  ],
+  "sideEffects": false
+}
