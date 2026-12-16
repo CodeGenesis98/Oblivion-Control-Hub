@@ -67,7 +67,7 @@ npm run test:contracts
 
 The test suite covers the Nexus and Chronicle Draft 2020-12 schemas, shared/negative/boundary vectors, dependency-free reference packages and runtime constraints that are not all expressible as ordinary JSON Schema assertions.
 
-The public `main` branch contains the dependency-free Nexus envelope and Adapter Kit packages. Post-merge GitHub Actions run 49900692868 passed on Node.js 22 and 24. The Chronicle checkpoint contract package is being reviewed on its own development branch; it validates and hashes checkpoint input only, not persistence or recovery authorization. None of the npm packages has been published to a registry; registry publication remains a separate release decision.
+The public `main` branch contains the dependency-free Nexus envelope, Adapter Kit and Chronicle checkpoint contract packages. GitHub Actions verified the Nexus, Adapter Kit and Chronicle PR heads on Node.js 22 and 24 (Chronicle run 49903445472). The Chronicle package validates and hashes checkpoint input only; it does not implement persistence, recovery decisions or execution authorization. None of the npm packages has been published to a registry; registry publication remains a separate release decision.
 
 ## Contributing
 
