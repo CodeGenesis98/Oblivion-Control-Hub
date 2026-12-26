@@ -58,6 +58,7 @@ The public architecture also describes the intended runtime composition, agent c
 - [Architecture overview](docs/architecture/overview.md)
 - [Agent collaboration architecture](docs/architecture/agent-collaboration.md)
 - [Production runtime composition](docs/architecture/production-runtime-composition-v1.md)
+- [Native desktop application](docs/architecture/native-desktop-application-v1.md)
 - [Credential Provider and KeePassXC integration](docs/architecture/credential-provider-integration-v1.md)
 - [Browser and identity operations](docs/architecture/browser-identity-operations-v1.md)
 - [Distribution and Personal Local Layer](docs/architecture/distribution-and-personal-local-layer-v1.md)
@@ -75,7 +76,7 @@ From a clean checkout:
     npm ci
     npm test
 
-CI runs the repository-level package/contract suite and the Command Deck prototype checks on its configured Node.js matrix. Optional tests requiring a disposable database are skipped unless that fixture is supplied.
+CI runs the repository-level package/contract suite and Command Deck prototype checks on Ubuntu and Windows with Node.js 22 and 24. Optional tests requiring a disposable database are skipped unless that fixture is supplied.
 
 Tests must use disposable synthetic identities, projects, databases and credentials. Do not point test commands at a real Personal Local Layer or a live Host data root.
 

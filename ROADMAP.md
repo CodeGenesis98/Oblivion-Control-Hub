@@ -43,6 +43,7 @@ The presence of a package does not imply that every subsystem using it is integr
 | Personal Local Layer primitives | Implemented as a reusable package | Secure data-root creation, migration, backup and recovery in the installer |
 | Runtime configuration and path validation | Implemented as a reusable package | Full Host lifecycle and supported-platform verification |
 | Command Deck | UI prototype | Live API integration, accessibility and end-to-end user workflows |
+| Native desktop application | Architecture defined; shell not implemented | Compare Tauri 2 and Electron with a real Host sidecar, then prove clean install, lifecycle, recovery and update/rollback |
 | General agent registry and Conduit | Architecture defined; generic runtime promotion remains open | Per-install configurable identities, isolated credentials and real claim/reply/replay tests |
 | Credential Provider / KeePassXC | Architecture defined; integration not implemented | Provider contract, Broker, Windows Named Pipe proof, exact-origin controls and secret-safe fill |
 | Browser operations | Architecture defined; integration not implemented | Restricted Browser Adapter, session ownership, Owner Monitor and isolated concurrency tests |
@@ -81,9 +82,17 @@ Implement the public Credential Provider contract and a local-only Credential Br
 
 Build browser support behind a provider-neutral adapter. Browser identities, persistent storage, credentials and sessions remain in each installation's Personal Local Layer. Raw cookies, passwords, recovery codes and tokens must never enter agent context, transcripts or normal logs.
 
-### Phase F — Distribution and release
+### Phase F — Native desktop application shell
 
-Produce a clean-installable application with a separately provisioned Personal Local Layer, safe update/rollback, signed artifacts, dependency/license inventory, migration and backup recovery, accessibility testing and a documented support matrix.
+Build the real local desktop application described in [Native Desktop Application v1](docs/architecture/native-desktop-application-v1.md). Compare Tauri 2 and Electron with the same small vertical slice; select only after measuring startup, idle/peak memory, Node Host integration, WebView2/runtime behavior, security boundary, packaging, update/rollback, licensing and maintenance. The shell must own exactly one supervised Host instance, keep the listener loopback-only, preserve the Personal Local Layer and recover safely after process/app restart. A browser tab, localhost site, PWA or app-mode browser window does not satisfy this phase.
+
+### Phase G — Owner-selected visual system after native shell
+
+Only after Phase F and the core desktop workflows pass acceptance, apply the selected premium dark Glassmorphism language: deep obsidian/navy, subdued ambient background, restrained violet/cyan accents, glass limited to app chrome/navigation/selected summaries, opaque high-contrast data surfaces, mirrored RTL/LTR navigation, and independent page exit-before-enter and active-marker motion. Respect reduced motion, accessibility and Windows scaling. Do not spend the current runtime/integration phase polishing the browser prototype.
+
+### Phase H — Distribution and release
+
+Produce a clean-installable, signed desktop application with a separately provisioned Personal Local Layer, safe update/rollback, dependency/license inventory, migration and backup recovery, accessibility testing, clean-machine acceptance and a documented Windows support matrix.
 
 ## 5. Release acceptance gates
 

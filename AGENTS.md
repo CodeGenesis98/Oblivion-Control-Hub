@@ -9,7 +9,7 @@ Oblivion is one product with two coordinated parts:
 - **Public Core:** generic, reusable and redistributable application source, runtime, UI, contracts, adapters, schemas, tests, packaging and documentation.
 - **Personal Local Layer:** per-install data and configuration such as projects, preferences, local databases, credentials, vault associations, browser profiles, sessions and private extensions.
 
-The Personal Local Layer is not a second application implementation. Reusable capabilities belong in the Public Core; user-specific values and state do not.
+The Personal Local Layer is not a second application implementation. Reusable capabilities belong in the Public Core; user-specific values and state do not. The product target is a locally installed native desktop application; a browser tab, localhost website, PWA or app-mode browser window is only a development/prototype surface, not the finished product. Do not implement the selected visual theme before the native shell and its Host lifecycle are accepted.
 
 ## 2. Classify every artifact
 
