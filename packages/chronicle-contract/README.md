@@ -1,6 +1,6 @@
 # Chronicle Checkpoint Contract
 
-A dependency-free CommonJS module for validating and canonically hashing portable Chronicle checkpoint input. This package deliberately excludes persistence and recovery orchestration.
+A dependency-free CommonJS module for validating and canonically hashing portable Chronicle checkpoint input, and verifying a persisted checkpoint record against that canonical hash. This package deliberately excludes persistence and recovery orchestration.
 
 ## Requirements
 

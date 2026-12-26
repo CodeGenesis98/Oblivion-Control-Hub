@@ -50,6 +50,19 @@ export interface NexusQueueOptions<TInput = unknown> {
   clock?: () => number | string | Date;
   /** Optional deterministic random source for tests. */
   randomBytes?: (size: number) => RandomBytesValue;
+  /** Optional synchronous transactional transition observer; failures roll back queue state. */
+  onTransition?: (event: Readonly<{
+    kind: 'CLAIMED' | 'ACKNOWLEDGED' | 'RELEASED';
+    recipient: string;
+    messageId: string;
+    conversationId: string;
+    conversationMessageId?: string;
+    sequence?: number;
+    attempts: number;
+    status?: string;
+    reasonCode?: string;
+    at: string;
+  }>) => void;
 }
 
 export interface QueueMessage {

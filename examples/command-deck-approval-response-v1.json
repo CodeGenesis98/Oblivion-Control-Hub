@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "requestId": "req-120-example",
+  "data": {
+    "items": [
+      {
+        "id": "approval-120-example",
+        "taskId": "task-120-example",
+        "agentName": "Local worker",
+        "summary": "Modify a shared project configuration",
+        "preview": {
+          "entries": [
+            {
+              "label": "Resource",
+              "value": "workspace/configuration"
+            },
+            {
+              "label": "Change",
+              "value": "Update the synthetic configuration fixture."
+            }
+          ]
+        },
+        "operation": "filesystem.write",
+        "resource": "workspace/configuration",
+        "risk": "HIGH",
+        "status": "PENDING",
+        "revision": 3,
+        "payloadHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "policyVersion": "aegis-v1",
+        "createdAt": "2026-12-17T19:00:00Z",
+        "expiresAt": "2026-12-17T20:00:00Z"
+      }
+    ],
+    "page": {
+      "hasMore": false,
+      "nextCursor": null
+    }
+  }
+}

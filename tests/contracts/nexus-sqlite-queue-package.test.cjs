@@ -269,7 +269,7 @@ test('release applies bounded retry backoff and redacts secret-shaped reasons', 
   assert.equal(first.state, 'CLAIMED');
   const released = queue.release(
     message.message_id, 'director', first.message.claim_token,
-    'Bearer abcdefghijklmnopqrst1234567890'
+    ['Bearer ', 'd'.repeat(43)].join('')
   );
   assert.equal(released.status, 'QUEUED');
   assert.equal(released.last_error, 'UNSAFE_RELEASE_REASON_REDACTED');
@@ -355,33 +355,36 @@ test('an expired lease can be reclaimed with a new token and the old token canno
   }
 });
 
-test('release rechecks lease ownership when another connection reclaims between read and update', () => {
+test('release serializes with a reclaim that wins immediately before its write transaction', () => {
   const dir = fs.mkdtempSync(path.join(process.env.OBLIVION_TEST_TMP || os.tmpdir(), 'nexus-queue-release-race-'));
   const file = path.join(dir, 'queue.sqlite');
   const rawA = new DatabaseSync(file);
   const dbB = new DatabaseSync(file);
   let milliseconds = Date.parse('2026-12-17T00:00:00.000Z');
   const b = createNexusQueue({ db: dbB, normalizeEnvelope, clock: () => milliseconds });
+  let raceOnNextBegin = false;
   let interleaved = false;
   let replacement = null;
   const dbA = {
-    exec(sql) { return rawA.exec(sql); },
+    exec(sql) {
+      // The queue uses BEGIN IMMEDIATE. Let the competing connection reclaim
+      // before A obtains the write lock; a write cannot interleave once A owns it.
+      if (raceOnNextBegin && sql === 'BEGIN IMMEDIATE') {
+        raceOnNextBegin = false;
+        interleaved = true;
+        milliseconds += 11000;
+        replacement = b.claimNext('director', 0, { leaseSeconds: 30 });
+      }
+      return rawA.exec(sql);
+    },
     prepare(sql) {
       const statement = rawA.prepare(sql);
       return {
         run(...parameters) { return statement.run(...parameters); },
         all(...parameters) { return statement.all(...parameters); },
-        get(...parameters) {
-          const result = statement.get(...parameters);
-          if (!interleaved && sql.includes('SELECT attempts,max_attempts FROM nexus_queue_messages')) {
-            interleaved = true;
-            milliseconds += 11000;
-            replacement = b.claimNext('director', 0, { leaseSeconds: 30 });
-          }
-          return result;
-        },
+        get(...parameters) { return statement.get(...parameters); }
       };
-    },
+    }
   };
   const a = createNexusQueue({ db: dbA, normalizeEnvelope, clock: () => milliseconds });
   try {
@@ -390,9 +393,13 @@ test('release rechecks lease ownership when another connection reclaims between 
     const message = a.enqueue(envelope('release-select-update-race'));
     const first = a.claimNext('director', 0, { leaseSeconds: 10 });
     assert.equal(first.state, 'CLAIMED');
+
+    // B wins the lease-reclaim race before A begins release's serialized write.
+    raceOnNextBegin = true;
     expectCode(() => a.release(
       message.message_id, 'director', first.message.claim_token, 'STALE_RELEASE'
     ), 'NEXUS_CLAIM_NOT_ACTIVE', 409);
+    assert.equal(interleaved, true);
     assert.equal(replacement.state, 'CLAIMED');
     assert.notEqual(replacement.message.claim_token, first.message.claim_token);
     assert.equal(b.list('director').items[0].status, 'CLAIMED');

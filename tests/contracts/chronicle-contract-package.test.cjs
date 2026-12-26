@@ -243,7 +243,7 @@ test('rejects secret-shaped content without pretending to be full DLP', () => {
     state: { objective: 'api_key = synthetic-marker-only' },
   })), 'CHECKPOINT_SECRET_SHAPED_CONTENT_REJECTED');
   expectCode(() => api.normalizeCheckpointInput(validInput({
-    state: { next_action: 'Send Bearer abcdefghijklmnopqrst1234567890' },
+    state: { next_action: ('Send ' + ['Bearer ', 'b'.repeat(43)].join('')) },
   })), 'CHECKPOINT_SECRET_SHAPED_CONTENT_REJECTED');
   assert.match(schema['x-runtime-constraints'].note, /not a complete DLP/i);
 });
@@ -341,4 +341,78 @@ test('schema runtime extensions define the implementation-only rules', () => {
   assert.equal(limits.state_hash_excludes_idempotency_key, true);
   assert.match(limits.json_schema_max_length_unit, /Unicode code points/);
   assert.match(limits.string_length_unit, /UTF-16 code units/);
+});
+
+
+function persistedRecord(overrides = {}) {
+  const normalized = api.normalizeCheckpointInput(validInput());
+  return {
+    schema_version: normalized.schemaVersion,
+    checkpoint_type: normalized.checkpointType,
+    phase: normalized.phase,
+    resume_policy: normalized.resumePolicy,
+    idempotency_key: normalized.idempotencyKey,
+    source_run_id: normalized.sourceRunId,
+    state_json: normalized.stateJson,
+    state_sha256: normalized.stateHash,
+    ...overrides,
+  };
+}
+
+test('verifies a canonical persisted checkpoint against its recomputed SHA-256', () => {
+  const result = api.verifyPersistedCheckpointHash(persistedRecord());
+  assert.deepEqual(result, {
+    valid: true,
+    reason: null,
+    computedHash: persistedRecord().state_sha256,
+  });
+  assert.equal(Object.isFrozen(result), true);
+});
+
+test('detects changed persisted state when the recorded digest is unchanged', () => {
+  const record = persistedRecord();
+  const changed = JSON.parse(record.state_json);
+  changed.progress_percent = 61;
+  record.state_json = JSON.stringify(changed);
+  const result = api.verifyPersistedCheckpointHash(record);
+  assert.equal(result.valid, false);
+  assert.equal(result.reason, 'CHECKPOINT_HASH_MISMATCH');
+  assert.match(result.computedHash, /^[a-f0-9]{64}$/);
+});
+
+test('rejects syntactically valid but non-canonical persisted state JSON', () => {
+  const record = persistedRecord();
+  const state = JSON.parse(record.state_json);
+  state.objective = '  ' + state.objective + '  ';
+  record.state_json = JSON.stringify(state);
+  const result = api.verifyPersistedCheckpointHash(record);
+  assert.equal(result.valid, false);
+  assert.equal(result.reason, 'NON_CANONICAL_STATE_JSON');
+});
+
+test('binds persisted metadata fields included in the canonical digest', () => {
+  const record = persistedRecord({ phase: 'different-phase' });
+  const result = api.verifyPersistedCheckpointHash(record);
+  assert.equal(result.valid, false);
+  assert.equal(result.reason, 'CHECKPOINT_HASH_MISMATCH');
+});
+
+test('fails closed on malformed JSON and invalid stored digest encodings', () => {
+  const malformed = persistedRecord({ state_json: '{not-json' });
+  assert.equal(api.verifyPersistedCheckpointHash(malformed).reason, 'INVALID_STATE_JSON');
+  const malformedDigest = persistedRecord({ state_sha256: 'not-a-digest' });
+  assert.equal(api.verifyPersistedCheckpointHash(malformedDigest).reason, 'INVALID_STORED_STATE_HASH');
+});
+
+test('rejects accessor-backed persisted metadata without invoking getters', () => {
+  let calls = 0;
+  const record = persistedRecord();
+  Object.defineProperty(record, 'state_json', {
+    enumerable: true,
+    get() { calls += 1; return '{}'; },
+  });
+  const result = api.verifyPersistedCheckpointHash(record);
+  assert.equal(result.valid, false);
+  assert.equal(result.reason, 'CHECKPOINT_ACCESSOR_REJECTED');
+  assert.equal(calls, 0);
 });

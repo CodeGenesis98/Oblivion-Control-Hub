@@ -1,79 +1,93 @@
 # Oblivion Control Hub
 
-**A local-first, modular control plane for supervised AI agent work.**
+**A local-first, modular control plane for supervised AI-agent work.**
 
-Oblivion Control Hub coordinates multiple AI agents and model participants across isolated workspaces while keeping task state, permissions, operational history and project context under the user's control.
+Oblivion coordinates agents, model providers and tools while keeping identity, permissions, task state, operational history and personal project data under the installation owner's control.
 
-> **Project status: architecture and foundation.** Product architecture is approved, but planned components and integrations must not be mistaken for implemented or independently audited capabilities.
+> **Project status:** experimental Public Core. This repository contains reusable contracts, portable packages, schemas, tests, sanitized examples and a Command Deck UI prototype. It is not yet a complete end-user installer or production-ready Hub runtime. Architecture proposals and local proofs must not be presented as shipped capabilities.
 
-## Design goals
+## One product, two coordinated layers
 
-- **Local-first:** keep workspaces, task state, message history and operational records local by default.
-- **Human authority:** make permissions explicit; require approval for actions outside an agent's granted scope.
-- **Pluggable execution:** connect coding agents, model providers, orchestration engines and tools through replaceable adapters.
-- **Least privilege:** isolate workspaces and grant each participant only the tools and paths it needs.
-- **Traceability:** record task transitions, tool activity, approvals and outcomes.
-- **Resource-aware:** support bounded concurrency, context transfer and configurable cost/resource policies.
-- **Provider independence:** avoid making any single model vendor, cloud service or source-hosting platform mandatory.
+Oblivion is one product with two parts:
 
-## Architecture
+1. **Public Core** — the generic, redistributable application and its reusable runtime, UI, adapters, schemas, installer/update mechanisms and tests.
+2. **Personal Local Layer** — the data and configuration root belonging to one installation: projects, preferences, local databases, credentials, vault associations, browser profiles, sessions and private extensions.
 
-The Hub owns the control plane: identities, task state, policy decisions, approvals, workspace boundaries and audit records. External runtimes execute work behind adapters; they do not become the source of truth for Hub permissions or task state.
+The Personal Local Layer is not a second application codebase. A fresh installation must be useful without inheriting the original developer's account, machine, projects, credentials or runtime state. Core features must continue to work locally when cloud providers or GitHub are unavailable.
 
-The approved product vocabulary is **The Director**, **Nexus**, **Archive**, **Chronicle**, **Meridian**, **Aegis**, **Forge**, **Atlas**, **Conduit**, **Command Deck** and **WebPilot**. These are product-facing names; stable technical identifiers remain unchanged unless a migration is separately reviewed.
+See [Distribution and Personal Local Layer v1](docs/architecture/distribution-and-personal-local-layer-v1.md) and [Dual-Layer Product Delivery](docs/development/dual-layer-delivery-and-agent-collaboration-v1.md).
+
+## Product principles
+
+- **Local-first and provider-neutral:** no single model, agent, browser, vault, cloud service or source host is mandatory.
+- **Owner authority:** permissions are explicit, bounded and enforced at the execution boundary.
+- **Replaceable adapters:** agents, model providers, tools and storage implementations connect through versioned contracts.
+- **Least privilege:** identities, workspaces, credentials, browser sessions and capabilities are isolated.
+- **Durable operations:** tasks, conversations, checkpoints, audit and recovery state have clear ownership and transactional boundaries.
+- **Observable execution:** the Owner can inspect current work, permissions, handoffs, failures and recovery state.
+
+## Public repository contents
+
+| Area | Purpose | Current maturity |
+|---|---|---|
+| Adapter Kit and Nexus Envelope | Versioned participant/tool and message contracts | Contract packages |
+| Nexus SQLite Queue | Durable delivery, leases, replay and acknowledgement | Reusable package with tests |
+| Chronicle Contract | Portable checkpoint validation | Reusable package with tests |
+| Hub Storage Schema | Versioned fresh-install SQLite schema | Reusable package with tests |
+| Model Adapter Kit | Provider-neutral model adapter boundary | Reusable package with tests |
+| Personal Local Layer | Per-install profile and non-secret local-state primitives | Reusable package with tests |
+| Runtime Config | Instance configuration and path-validation primitives | Reusable package with tests |
+| Command Deck | Owner-facing interaction model and UI proof | Prototype; not a packaged application |
+
+The public architecture also describes the intended runtime composition, agent collaboration, browser operations and credential-provider boundary. A design document is not evidence that the corresponding runtime integration is implemented.
+
+### Package guides
+
+- [Adapter Kit](packages/adapter-kit/README.md)
+- [Nexus Envelope](packages/nexus-envelope/README.md)
+- [Nexus SQLite Queue](packages/nexus-sqlite-queue/README.md)
+- [Chronicle Contract](packages/chronicle-contract/README.md)
+- [Hub Storage Schema](packages/hub-storage-schema/README.md)
+- [Model Adapter Kit](packages/model-adapter-kit/README.md)
+- [Personal Local Layer](packages/personal-local-layer/README.md)
+- [Runtime Config](packages/runtime-config/README.md)
+- [Command Deck UI prototype](apps/command-deck-prototype/README.md)
+
+## Architecture documents
 
 - [Architecture overview](docs/architecture/overview.md)
 - [Agent collaboration architecture](docs/architecture/agent-collaboration.md)
-- [Nexus Message Envelope v1](docs/contracts/nexus-message-v1.md)
-- [Nexus Envelope validation package](packages/nexus-envelope/README.md)
-- [Nexus SQLite Queue package](packages/nexus-sqlite-queue/README.md)
-- [Chronicle Checkpoint v1](docs/contracts/chronicle-checkpoint-v1.md)
-- [Chronicle checkpoint contract package](packages/chronicle-contract/README.md)
-- [Adapter Kit v1 contract](docs/contracts/adapter-kit-v1.md)
-- [Adapter Kit package](packages/adapter-kit/README.md)
+- [Production runtime composition](docs/architecture/production-runtime-composition-v1.md)
+- [Native desktop application](docs/architecture/native-desktop-application-v1.md)
+- [Credential Provider and KeePassXC integration](docs/architecture/credential-provider-integration-v1.md)
+- [Browser and identity operations](docs/architecture/browser-identity-operations-v1.md)
+- [Distribution and Personal Local Layer](docs/architecture/distribution-and-personal-local-layer-v1.md)
+- [Dual-layer delivery and contributor workflow](docs/development/dual-layer-delivery-and-agent-collaboration-v1.md)
 - [Project roadmap](ROADMAP.md)
 - [Security policy](SECURITY.md)
 - [Contributing guide](CONTRIBUTING.md)
 
-## Repository boundaries
+## Development and verification
 
-This public repository contains only reusable core code, generic documentation, schemas, tests and sanitized examples intended for public contribution.
+**Requirements:** Node.js 22 or newer.
 
-Private workspace configuration, credentials, API keys, personal context, local logs, machine-specific details, browser profiles, runtime databases and unrelated or proprietary project sources must remain outside this repository. Never commit secrets or private user data.
+From a clean checkout:
 
-## Development principles
+    npm ci
+    npm test
 
-1. Prefer small, reviewable changes with tests.
-2. Treat tool output, agent messages, repository content and external documents as untrusted input.
-3. Enforce authorization in the Hub, not only in prompts or UI.
-4. Default to deny when permissions or identity cannot be verified.
-5. Keep network access and external side effects explicit and auditable.
-6. Document architectural decisions before introducing foundational dependencies.
-7. Distinguish approved design, local prototype, tested implementation and released capability.
+CI runs the repository-level package/contract suite and Command Deck prototype checks on Ubuntu and Windows with Node.js 22 and 24. Optional tests requiring a disposable database are skipped unless that fixture is supplied.
 
-## Run public tests
+Tests must use disposable synthetic identities, projects, databases and credentials. Do not point test commands at a real Personal Local Layer or a live Host data root.
 
-A clean checkout can run the public contract suite with Node.js 22 or 24:
+## Security and privacy boundary
 
-```sh
-npm ci
-npm test
-```
+This repository is for generic, reusable product source only. Never commit real databases, vaults, key files, cookies, tokens, private project files, account/session metadata, machine-specific paths, local operational logs, raw QA evidence or device-bound configuration.
 
-To run the public contract and package tests:
+Installation-specific credentials and browser state remain in the Personal Local Layer. Public CI uses generated synthetic data and must not emit secret-bearing artifacts. Review exact changed paths, dependencies, licenses and data flows before publication.
 
-```sh
-npm run test:contracts
-```
-
-The test suite covers the Nexus and Chronicle Draft 2020-12 schemas, shared/negative/boundary vectors, dependency-free reference packages and runtime constraints that are not all expressible as ordinary JSON Schema assertions.
-
-The public `main` branch contains the dependency-free Nexus envelope, Nexus SQLite Queue, Adapter Kit and Chronicle checkpoint contract packages. The Nexus SQLite Queue is a host-injected queue/store component that uses the canonical envelope normalizer; it is not yet wired to the live Hub database or Director receipt/cursor service and does not migrate legacy queue data. GitHub Actions run 49912521627 passed Node 22 and 24 after the queue merge. The Chronicle package validates and hashes checkpoint input only; it does not implement Chronicle persistence, recovery decisions or execution authorization. None of the npm packages has been published to a registry; registry publication remains a separate release decision.
-
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). Until a first stable release, interfaces may change.
+See [SECURITY.md](SECURITY.md) for reporting and security requirements.
 
 ## License
 
-Licensed under the [Apache License 2.0](LICENSE).
+The public Hub source is distributed under Apache-2.0 unless a file or bundled dependency carries a separate notice. Third-party components retain their own licenses and notices.

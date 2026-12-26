@@ -96,3 +96,24 @@ export declare const CHECKPOINT_TYPES: readonly CheckpointType[];
 export declare const RESUME_POLICIES: readonly ResumePolicy[];
 
 export declare function normalizeCheckpointInput(input: CheckpointInput): NormalizedCheckpoint;
+
+export interface PersistedCheckpointHashInput {
+  readonly schema_version: 1;
+  readonly checkpoint_type: CheckpointType;
+  readonly phase: string;
+  readonly resume_policy: ResumePolicy;
+  readonly idempotency_key: string;
+  readonly source_run_id?: string | null;
+  readonly state_json: string;
+  readonly state_sha256: string;
+}
+
+export interface PersistedCheckpointHashResult {
+  readonly valid: boolean;
+  readonly reason: string | null;
+  readonly computedHash: string | null;
+}
+
+export declare function verifyPersistedCheckpointHash(
+  record: PersistedCheckpointHashInput
+): PersistedCheckpointHashResult;

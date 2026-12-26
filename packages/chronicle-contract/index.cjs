@@ -302,8 +302,82 @@ function normalizeCheckpointInput(input) {
   });
 }
 
+function verifyPersistedCheckpointHash(record) {
+  try {
+    assertPlainRecord(record, 'PERSISTED_CHECKPOINT');
+
+    const schemaVersion = readDataProperty(record, 'schema_version', 'schema_version');
+    const checkpointType = readDataProperty(record, 'checkpoint_type', 'checkpoint_type');
+    const phase = readDataProperty(record, 'phase', 'phase');
+    const resumePolicy = readDataProperty(record, 'resume_policy', 'resume_policy');
+    const idempotencyKey = readDataProperty(record, 'idempotency_key', 'idempotency_key');
+    const sourceRunId = readDataProperty(record, 'source_run_id', 'source_run_id');
+    const stateJson = readDataProperty(record, 'state_json', 'state_json');
+    const storedHash = readDataProperty(record, 'state_sha256', 'state_sha256');
+
+    if (typeof stateJson !== 'string') {
+      return Object.freeze({ valid: false, reason: 'INVALID_STATE_JSON', computedHash: null });
+    }
+
+    let state;
+    try {
+      state = JSON.parse(stateJson);
+    } catch {
+      return Object.freeze({ valid: false, reason: 'INVALID_STATE_JSON', computedHash: null });
+    }
+
+    // Persisted normalized state explicitly represents an omitted progress value as null.
+    // Normalize that canonical representation through the producer-input contract.
+    if (state && typeof state === 'object' && !Array.isArray(state) && state.progress_percent === null) {
+      delete state.progress_percent;
+    }
+
+    const normalized = normalizeCheckpointInput({
+      schema_version: schemaVersion,
+      checkpoint_type: checkpointType,
+      phase,
+      resume_policy: resumePolicy,
+      idempotency_key: idempotencyKey,
+      source_run_id: sourceRunId ?? null,
+      state,
+    });
+
+    if (normalized.stateJson !== stateJson) {
+      return Object.freeze({
+        valid: false,
+        reason: 'NON_CANONICAL_STATE_JSON',
+        computedHash: normalized.stateHash,
+      });
+    }
+
+    if (typeof storedHash !== 'string' || !CHECKPOINT_ID_RE.test(storedHash)) {
+      return Object.freeze({
+        valid: false,
+        reason: 'INVALID_STORED_STATE_HASH',
+        computedHash: normalized.stateHash,
+      });
+    }
+
+    const expected = Buffer.from(normalized.stateHash, 'hex');
+    const actual = Buffer.from(storedHash, 'hex');
+    const valid = crypto.timingSafeEqual(expected, actual);
+    return Object.freeze({
+      valid,
+      reason: valid ? null : 'CHECKPOINT_HASH_MISMATCH',
+      computedHash: normalized.stateHash,
+    });
+  } catch (error) {
+    return Object.freeze({
+      valid: false,
+      reason: typeof error?.code === 'string' ? error.code : 'INVALID_PERSISTED_CHECKPOINT',
+      computedHash: null,
+    });
+  }
+}
+
 module.exports = {
   CHECKPOINT_TYPES,
   RESUME_POLICIES,
   normalizeCheckpointInput,
+  verifyPersistedCheckpointHash,
 };

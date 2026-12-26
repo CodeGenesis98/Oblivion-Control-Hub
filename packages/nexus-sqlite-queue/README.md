@@ -37,7 +37,7 @@ The example is intentionally minimal. Applications remain responsible for authen
 
 ## API
 
-- `createNexusQueue({ db, normalizeEnvelope, clock?, randomBytes? })` creates a queue bound to a host-owned DB handle. The injected normalizer should be `normalizeEnvelope` from `@oblivion-control-hub/nexus-envelope`.
+- `createNexusQueue({ db, normalizeEnvelope, clock?, randomBytes?, onTransition? })` creates a queue bound to a host-owned DB handle. The injected normalizer should be `normalizeEnvelope` from `@oblivion-control-hub/nexus-envelope`. `onTransition` is an optional synchronous, transactional observer for participant claim/ack/release/expiry transitions; an observer failure rolls the queue transaction back.
 - `ensureSchema()` applies the component's versioned schema and indexes. Call it during application initialization, outside any caller-owned transaction.
 - `enqueue(input)` validates through the injected canonical envelope normalizer, inserts an idempotent message and returns the existing message on an exact replay. Reusing an idempotency key with changed canonical content raises `NEXUS_IDEMPOTENCY_CONFLICT`.
 - `list(recipient, options)` returns a bounded sequence page.
@@ -49,9 +49,9 @@ The example is intentionally minimal. Applications remain responsible for authen
 
 ## Claim and transaction safety
 
-A plaintext claim token is returned only to the successful claimant; only its SHA-256 hash is stored. ACK and release use conditional SQL updates that include message ID, CLAIMED state, recipient, token hash and unexpired lease. They do not open their own transaction, so the host may include ACK in a larger receipt/cursor transaction.
+A plaintext claim token is returned only to the successful claimant; only its SHA-256 hash is stored. ACK and release use conditional SQL updates that include message ID, CLAIMED state, recipient, token hash and unexpired lease. They either own a short immediate transaction or participate in an existing caller-owned transaction without committing or rolling it back.
 
-The queue uses an immediate transaction for schema setup, enqueue and claim selection/update; call those methods outside any caller-owned transaction. Message ACK and release own no transaction, so the host may include them in a larger receipt/cursor transaction. Both use conditional statements with `RETURNING`, so a stale claimant cannot clear or acknowledge a newer lease after a concurrent reclaim.
+The queue uses an immediate transaction for schema setup, enqueue and batch claim selection/update. `claim()` invokes `onTransition` inside that same transaction. `acknowledge()` and `release()` open an immediate transaction only when no caller transaction exists; inside a caller-owned transaction they participate without committing or rolling it back. This lets the Host commit queue state, reply state and audit rows atomically. `claimNext()` remains the cursor-based Director path and does not invoke the participant transition observer. ACK/release use conditional statements with `RETURNING`, so a stale claimant cannot clear or acknowledge a newer lease.
 
 Release reasons have control characters removed, common secret-shaped values redacted, and are bounded so the complete persisted error field stays within 160 characters.
 
@@ -61,7 +61,7 @@ Release reasons have control characters removed, common secret-shaped values red
 
 A claimed message may return to QUEUED while attempts remain, or transition to DEAD_LETTER when the retry budget is exhausted. An elapsed message TTL moves QUEUED or CLAIMED messages to EXPIRED. Terminal states do not transition back.
 
-The Director's receipt records and sequence cursor are intentionally outside this package. This package does not decide whether a task may resume, authorize an adapter or dispatch work.
+The Director's receipt records and sequence cursor are intentionally outside this package. The optional transition observer receives bounded metadata only; it must not persist message bodies, bearer credentials or claim tokens. The Hub's Conduit audit observer records participant identity, claim, reply/ack, explicit release, lease expiry and message TTL expiry on a separate append-only hash chain. It is not the Director audit stream. This package does not decide whether a task may resume, authorize an adapter or dispatch work.
 
 ## Schema
 

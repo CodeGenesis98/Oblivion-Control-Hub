@@ -1,0 +1,61 @@
+{
+  "name": "@oblivion-control-hub/runtime-config",
+  "version": "0.1.0",
+  "description": "Dependency-free Hub runtime configuration, durable Windows acquisition journal, identity-bound recovery and runtime-readiness attestation contract.",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "main": "./index.cjs",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "require": "./index.cjs",
+      "default": "./index.cjs"
+    },
+    "./schema": "./hub-runtime-config-v1.schema.json",
+    "./acquisition-journal": {
+      "types": "./acquisition-journal.d.ts",
+      "require": "./acquisition-journal.cjs",
+      "default": "./acquisition-journal.cjs"
+    },
+    "./acquisition-journal-store": {
+      "types": "./windows-acquisition-journal-store.d.ts",
+      "require": "./windows-acquisition-journal-store.cjs",
+      "default": "./windows-acquisition-journal-store.cjs"
+    },
+    "./acquisition-journal-recovery": {
+      "types": "./windows-acquisition-journal-recovery.d.ts",
+      "require": "./windows-acquisition-journal-recovery.cjs",
+      "default": "./windows-acquisition-journal-recovery.cjs"
+    },
+    "./acquisition-journal-retention": {
+      "types": "./acquisition-journal-retention.d.ts",
+      "require": "./acquisition-journal-retention.cjs",
+      "default": "./acquisition-journal-retention.cjs"
+    }
+  },
+  "files": [
+    "README.md",
+    "acquisition-journal.cjs",
+    "acquisition-journal.d.ts",
+    "LICENSE",
+    "index.cjs",
+    "index.d.ts",
+    "windows-inspector.cjs",
+    "windows-host-inspector.ps1",
+    "windows-bootstrap.cjs",
+    "windows-host-bootstrap.ps1",
+    "hub-runtime-config-v1.schema.json",
+    "windows-acquisition-journal-store.cjs",
+    "windows-acquisition-journal-store.d.ts",
+    "windows-acquisition-journal-store.ps1",
+    "windows-acquisition-journal-recovery.cjs",
+    "windows-acquisition-journal-recovery.d.ts",
+    "windows-acquisition-journal-recovery.ps1",
+    "acquisition-journal-retention.cjs",
+    "acquisition-journal-retention.d.ts"
+  ],
+  "sideEffects": false
+}
