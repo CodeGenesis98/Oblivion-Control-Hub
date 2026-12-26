@@ -1,0 +1,14 @@
+{
+  "name": "oblivion-command-deck-prototype",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "A local-only Command Deck UI and opt-in read-only host bridge proof.",
+  "engines": { "node": ">=22.13.0" },
+  "scripts": {
+    "test": "node --test checks/*.cjs",
+    "test:host": "node --test checks/host-bridge-integration.cjs",
+    "start": "node ./serve.mjs",
+    "start:host": "node ./src/host-supervisor.mjs"
+  }
+}

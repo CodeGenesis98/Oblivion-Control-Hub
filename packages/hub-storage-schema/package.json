@@ -1,0 +1,33 @@
+{
+  "name": "@oblivion-control-hub/hub-storage-schema",
+  "version": "0.1.0",
+  "description": "Fresh-install SQLite schema migrations for the Oblivion Control Hub, with host-injected Nexus queue ownership.",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "main": "./index.cjs",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "require": "./index.cjs",
+      "default": "./index.cjs"
+    },
+    "./migrations/001-core.sql": "./migrations/001-core.sql",
+    "./migrations/002-chronicle.sql": "./migrations/002-chronicle.sql",
+    "./migrations/004-director.sql": "./migrations/004-director.sql",
+    "./migrations/005-director-audit.sql": "./migrations/005-director-audit.sql",
+    "./migrations/006-conversations.sql": "./migrations/006-conversations.sql",
+    "./migrations/007-conduit-audit.sql": "./migrations/007-conduit-audit.sql",
+    "./migrations/008-conduit-audit-message-sent.sql": "./migrations/008-conduit-audit-message-sent.sql"
+  },
+  "files": [
+    "README.md",
+    "LICENSE",
+    "index.cjs",
+    "index.d.ts",
+    "migrations/*.sql"
+  ],
+  "sideEffects": false
+}

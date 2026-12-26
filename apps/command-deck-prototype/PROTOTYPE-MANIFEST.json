@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "name": "Oblivion Command Deck local prototype",
+  "version": "0.2.0-local",
+  "status": "local-only-uncommitted-prototype",
+  "base_commit": "e26b17dc715affcd1d59fe546279eea3de605fef",
+  "runtime_dependencies": [],
+  "source_files": [
+    {
+      "path": "checks/disposable-db-integration.cjs",
+      "bytes": 4567,
+      "sha256": "8AFBE27EB22947EBE7BE1D40CCC120EB1FAAF2BFBB72EA69A7E9AFC34332F71E"
+    },
+    {
+      "path": "checks/dom-security.cjs",
+      "bytes": 7452,
+      "sha256": "637F46AC78A7B1569306DDA9476B672DD90A87BF85E125D79BD4C381543B0A92"
+    },
+    {
+      "path": "checks/host-bridge-integration.cjs",
+      "bytes": 11573,
+      "sha256": "0CF671EF2DB5510EBCAE0F559C300CF53553D9B125B9653E26A8FD9DB2591F8A"
+    },
+    {
+      "path": "checks/host-session-ui.cjs",
+      "bytes": 2911,
+      "sha256": "282D913B451C50C81B78730589E6F81FD492EA2155EC4C985E3A6024F7E7EC4F"
+    },
+    {
+      "path": "checks/host-supervisor.cjs",
+      "bytes": 6162,
+      "sha256": "D954275C7E6E7FE5E358696A042A259CC9E07F1B34B1F46DE5E84393FDCD96AB"
+    },
+    {
+      "path": "checks/read-only-adapter.cjs",
+      "bytes": 10809,
+      "sha256": "502F18B01EAE27CAB3B3BD20F619BF95B3BEE823D5A39EB0F88577F3CD3DB857"
+    },
+    {
+      "path": "index.html",
+      "bytes": 804,
+      "sha256": "EB51634DED248B10032606095A22F97C3E8BCF97E5E9BA5D8E7B1C4AA961E533"
+    },
+    {
+      "path": "package.json",
+      "bytes": 447,
+      "sha256": "1A4A3E6474C9A0148BA63AAC29F0A3A9EB12243081A0DB5900CD7B7560C6EB1D"
+    },
+    {
+      "path": "README.md",
+      "bytes": 8704,
+      "sha256": "A3DFB6226C857120399C74CD65773AF2197FEBF3A10DBA207395F04F60C33DB3"
+    },
+    {
+      "path": "serve.mjs",
+      "bytes": 3398,
+      "sha256": "08F6395BE45583DF065C3FDC8843C629C59EEE8A1AFDD3EF575CEBD2DC16FAA7"
+    },
+    {
+      "path": "src/dom.js",
+      "bytes": 2975,
+      "sha256": "72EE808FF75CAC9D6D7612F12208926F377344CE560631ECD3946828EDCC38C3"
+    },
+    {
+      "path": "src/host-api-client.js",
+      "bytes": 3988,
+      "sha256": "5C729AB97875C0697FD62C1DA092699816EC8485485937348B3CA6F64F7082C4"
+    },
+    {
+      "path": "src/host-bridge.mjs",
+      "bytes": 26431,
+      "sha256": "78176A1A52CB80A6818775E09CB9AF6CA2B919717AE37B48DFD3EB5588D6DFD2"
+    },
+    {
+      "path": "src/host-supervisor.mjs",
+      "bytes": 9528,
+      "sha256": "6568F8A65C83CE01794017C53A4A727BA94FD358DDED9F42572B4D42128DAA7C"
+    },
+    {
+      "path": "src/main.js",
+      "bytes": 10031,
+      "sha256": "7A5198CD550E3231C934DB73B1BABEE1678DF9AFE44E3351EA8F749FA177B145"
+    },
+    {
+      "path": "src/mock-api.js",
+      "bytes": 3814,
+      "sha256": "3E83BCA9F816F53EBD3C05FF0E149BE9D709882BCBEBF18988977579C03980BD"
+    },
+    {
+      "path": "src/read-only-adapter.js",
+      "bytes": 8560,
+      "sha256": "26B65CDD9F574C224FB507B91561FF59E03CBE658E9CA25268892B75F7418C4F"
+    },
+    {
+      "path": "src/server-policy.mjs",
+      "bytes": 1648,
+      "sha256": "AEAB31C671D36FA09421CFD8499EFFA254ECE79CB5BD88AC0D93800FB8D71E33"
+    },
+    {
+      "path": "src/views.js",
+      "bytes": 10594,
+      "sha256": "C3FD1746D45FAF2DDB7FE3689B8F4631565477245D5FC7EE1E671EFDCF62D126"
+    },
+    {
+      "path": "styles.css",
+      "bytes": 9186,
+      "sha256": "F3144832CF8C951045D6E55C621F086F6205C40F019C243F984E97D9E238DE7D"
+    }
+  ]
+}

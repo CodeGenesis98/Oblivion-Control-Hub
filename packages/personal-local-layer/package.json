@@ -1,0 +1,12 @@
+{
+  "name": "@oblivion-control-hub/personal-local-layer",
+  "version": "0.1.0",
+  "description": "Local per-install profile, state and capability-scoped private plugin registry for Oblivion Control Hub.",
+  "license": "Apache-2.0",
+  "engines": { "node": ">=22.0.0" },
+  "main": "./index.cjs",
+  "types": "./index.d.ts",
+  "exports": { ".": { "types": "./index.d.ts", "require": "./index.cjs", "default": "./index.cjs" } },
+  "files": ["README.md", "LICENSE", "index.cjs", "index.d.ts"],
+  "sideEffects": false
+}

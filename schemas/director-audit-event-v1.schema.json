@@ -1,0 +1,217 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.oblivioncontrolhub.dev/director-audit-event-v1.schema.json",
+  "title": "Oblivion Control Hub Director Audit Event v1",
+  "description": "A privacy-minimized, append-only audit ledger record for Director processing and recovery decisions.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "eventId",
+    "streamId",
+    "sequence",
+    "eventType",
+    "actor",
+    "subject",
+    "occurredAt",
+    "sourcePayloadSha256",
+    "previousEventHash",
+    "eventHash",
+    "details"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "eventId": {
+      "type": "string",
+      "pattern": "^evt_[a-f0-9]{24}$"
+    },
+    "streamId": {
+      "type": "string",
+      "pattern": "^(director|task:[A-Za-z0-9._:-]{1,128})$"
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "eventType": {
+      "type": "string",
+      "enum": [
+        "MESSAGE_APPLIED",
+        "MESSAGE_IGNORED",
+        "MESSAGE_REVIEW_REQUIRED",
+        "MESSAGE_TERMINAL",
+        "RECOVERY_ASSESSED",
+        "OWNER_DECISION_RECORDED"
+      ]
+    },
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "id"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["DIRECTOR", "OWNER", "SYSTEM"]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[A-Za-z0-9:_-]+$"
+        }
+      }
+    },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "taskId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "messageId": {
+          "type": "string",
+          "pattern": "^msg_[a-f0-9]{24}$"
+        },
+        "checkpointId": {
+          "type": "string",
+          "pattern": "^chk_[a-f0-9]{24}$"
+        },
+        "approvalId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      }
+    },
+    "occurredAt": {
+      "type": "string",
+      "format": "date-time",
+      "maxLength": 40
+    },
+    "sourcePayloadSha256": {
+      "type": ["string", "null"],
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "previousEventHash": {
+      "type": ["string", "null"],
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "eventHash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "details": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "APPLIED",
+            "STALE",
+            "DUPLICATE_CHECKPOINT",
+            "REVIEW_REQUIRED",
+            "EXPIRED",
+            "DEAD_LETTER"
+          ]
+        },
+        "reasonCode": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]{2,79}$"
+        },
+        "recoveryRecommendation": {
+          "type": "string",
+          "enum": [
+            "SAFE_TO_PREPARE_RESUME",
+            "RECONCILE_OPERATIONS",
+            "OWNER_REVIEW",
+            "DO_NOT_RESUME"
+          ]
+        },
+        "policyVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[A-Za-z0-9._:-]+$"
+        },
+        "evidenceRefs": {
+          "type": "array",
+          "maxItems": 50,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          }
+        },
+        "decision": {
+          "type": "string",
+          "enum": ["APPROVED", "DENIED"]
+        },
+        "approvalRevision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "approvalPayloadHash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9:_-]+$"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "sequence": { "const": 1 } }, "required": ["sequence"] },
+      "then": { "properties": { "previousEventHash": { "type": "null" } } },
+      "else": { "properties": { "previousEventHash": { "type": "string", "pattern": "^[a-f0-9]{64}$" } } }
+    },
+    {
+      "if": { "properties": { "eventType": { "const": "MESSAGE_APPLIED" } }, "required": ["eventType"] },
+      "then": { "properties": { "details": { "type": "object", "required": ["outcome"], "properties": { "outcome": { "const": "APPLIED" } } } } }
+    },
+    {
+      "if": { "properties": { "eventType": { "const": "MESSAGE_IGNORED" } }, "required": ["eventType"] },
+      "then": { "properties": { "details": { "type": "object", "required": ["outcome"], "properties": { "outcome": { "enum": ["STALE", "DUPLICATE_CHECKPOINT"] } } } } }
+    },
+    {
+      "if": { "properties": { "eventType": { "const": "MESSAGE_REVIEW_REQUIRED" } }, "required": ["eventType"] },
+      "then": { "properties": { "details": { "type": "object", "required": ["outcome", "reasonCode"], "properties": { "outcome": { "const": "REVIEW_REQUIRED" }, "reasonCode": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]{2,79}$" } } } } }
+    },
+    {
+      "if": { "properties": { "eventType": { "const": "RECOVERY_ASSESSED" } }, "required": ["eventType"] },
+      "then": { "properties": { "details": { "type": "object", "required": ["recoveryRecommendation"], "properties": { "recoveryRecommendation": { "type": "string", "enum": ["SAFE_TO_PREPARE_RESUME", "RECONCILE_OPERATIONS", "OWNER_REVIEW", "DO_NOT_RESUME"] } } } } }
+    },
+    {
+      "if": { "properties": { "eventType": { "const": "OWNER_DECISION_RECORDED" } }, "required": ["eventType"] },
+      "then": {
+        "properties": {
+          "actor": { "type": "object", "properties": { "kind": { "const": "OWNER" } } },
+          "subject": { "type": "object", "required": ["approvalId"], "properties": { "approvalId": { "type": "string", "minLength": 1, "maxLength": 128 } } },
+          "details": { "type": "object", "required": ["decision", "approvalRevision", "approvalPayloadHash", "policyVersion", "idempotencyKey"], "properties": { "decision": { "type": "string", "enum": ["APPROVED", "DENIED"] }, "approvalRevision": { "type": "integer", "minimum": 1 }, "approvalPayloadHash": { "type": "string", "pattern": "^[a-f0-9]{64}$" }, "policyVersion": { "type": "string", "minLength": 1, "maxLength": 80 }, "idempotencyKey": { "type": "string", "minLength": 16, "maxLength": 128 } } }
+        }
+      }
+    }
+  ],
+  "x-contract-constraints": {
+    "append_only": true,
+    "updates_and_deletes_forbidden": true,
+    "no_foreign_key_to_queue_or_task": true,
+    "receipt_progress_ack_cursor_audit_same_transaction": true,
+    "stream_sequence_monotonic_and_never_reused": true,
+    "per_stream_hash_chain": true,
+    "store_only_references_codes_and_hashes_not_raw_payload_or_credentials": true,
+    "owner_decision_bound_to_approval_revision_payload_hash_and_policy_version": true,
+    "hash_is_integrity_not_authenticity": true
+  }
+}

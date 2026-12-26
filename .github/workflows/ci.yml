@@ -16,12 +16,13 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  contracts:
-    name: Contract tests (Node ${{ matrix.node-version }})
-    runs-on: ubuntu-latest
+  public-core:
+    name: Public core tests (${{ matrix.os }}, Node ${{ matrix.node-version }})
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
+        os: [ubuntu-latest, windows-latest]
         node-version: [22, 24]
 
     steps:
@@ -35,9 +36,13 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
           cache: npm
+          cache-dependency-path: package-lock.json
 
-      - name: Install locked dependencies
+      - name: Install locked repository dependencies
         run: npm ci
 
-      - name: Run public contract tests
+      - name: Run public contracts and package tests
         run: npm test
+
+      - name: Run Command Deck prototype checks
+        run: npm test --prefix apps/command-deck-prototype

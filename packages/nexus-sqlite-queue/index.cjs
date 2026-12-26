@@ -71,13 +71,16 @@ function copyWithExpiry(input, expiry) {
   return copy;
 }
 function withImmediateTransaction(db, operation) {
-  db.exec('BEGIN IMMEDIATE');
+  const ownsTransaction = db.isTransaction !== true;
+  if (ownsTransaction) db.exec('BEGIN IMMEDIATE');
   try {
     const result = operation();
-    db.exec('COMMIT');
+    if (ownsTransaction) db.exec('COMMIT');
     return result;
   } catch (error) {
-    try { db.exec('ROLLBACK'); } catch {}
+    if (ownsTransaction) {
+      try { db.exec('ROLLBACK'); } catch {}
+    }
     throw error;
   }
 }
@@ -117,12 +120,22 @@ function createNexusQueue(options = {}) {
   const normalizeEnvelope = options.normalizeEnvelope;
   const clock = options.clock || (() => Date.now());
   const randomBytes = options.randomBytes || crypto.randomBytes;
+  const onTransition = options.onTransition === undefined ? null : options.onTransition;
+  if (onTransition !== null && typeof onTransition !== 'function') fail('NEXUS_QUEUE_TRANSITION_OBSERVER_INVALID');
   if (!db || typeof db.exec !== 'function' || typeof db.prepare !== 'function') {
     fail('NEXUS_QUEUE_DATABASE_HANDLE_REQUIRED');
   }
   if (typeof normalizeEnvelope !== 'function') fail('NEXUS_QUEUE_ENVELOPE_NORMALIZER_REQUIRED');
   if (typeof clock !== 'function' || typeof randomBytes !== 'function') fail('NEXUS_QUEUE_INVALID_DEPENDENCY');
   const readTime = override => asTimestamp(override === undefined ? clock() : override);
+
+  function notifyTransition(transition) {
+    if (!onTransition) return;
+    const result = onTransition(Object.freeze({ ...transition }));
+    if (result && typeof result.then === 'function') {
+      fail('NEXUS_QUEUE_TRANSITION_OBSERVER_MUST_BE_SYNCHRONOUS', 500);
+    }
+  }
 
   function makeClaim(row, recipient, now, leaseSeconds) {
     const token = randomBytes(32).toString('base64url');
@@ -249,12 +262,26 @@ function createNexusQueue(options = {}) {
     const leaseSeconds = boundedInteger(options.leaseSeconds, 60, 10, 300, 'INVALID_NEXUS_LEASE');
     const now = readTime();
     return withImmediateTransaction(db, () => {
+      const expiredMessages = db.prepare(
+        "SELECT message_id,conversation_id,seq,attempts,payload_json FROM nexus_queue_messages " +
+        "WHERE recipient=? AND status IN ('QUEUED','CLAIMED') AND expires_at<=?"
+      ).all(recipient, now.iso);
       db.prepare(
         "UPDATE nexus_queue_messages SET status='EXPIRED',claimed_by=NULL,claim_token_hash=NULL," +
         "lease_expires_at=NULL,updated_at=? WHERE recipient=? AND status IN ('QUEUED','CLAIMED') AND expires_at<=?"
       ).run(now.iso, recipient, now.iso);
+      for (const row of expiredMessages) {
+        const payload = JSON.parse(row.payload_json);
+        notifyTransition({
+          kind: 'MESSAGE_EXPIRED', recipient,
+          messageId: row.message_id, conversationId: row.conversation_id,
+          conversationMessageId: payload && payload.message_id,
+          sequence: row.seq, attempts: row.attempts,
+          status: 'EXPIRED', reasonCode: 'MESSAGE_TTL_EXPIRED', at: now.iso
+        });
+      }
       const expiredClaims = db.prepare(
-        "SELECT message_id,attempts,max_attempts FROM nexus_queue_messages " +
+        "SELECT message_id,conversation_id,seq,attempts,max_attempts,payload_json FROM nexus_queue_messages " +
         "WHERE recipient=? AND status='CLAIMED' AND lease_expires_at<=?"
       ).all(recipient, now.iso);
       for (const row of expiredClaims) {
@@ -267,13 +294,35 @@ function createNexusQueue(options = {}) {
           dead ? 'DELIVERY_ATTEMPTS_EXHAUSTED' : 'CLAIM_LEASE_EXPIRED',
           now.iso, row.message_id,
         );
+        const payload = JSON.parse(row.payload_json);
+        notifyTransition({
+          kind: 'LEASE_EXPIRED', recipient,
+          messageId: row.message_id, conversationId: row.conversation_id,
+          conversationMessageId: payload && payload.message_id,
+          sequence: row.seq, attempts: row.attempts,
+          status: dead ? 'DEAD_LETTER' : 'QUEUED',
+          reasonCode: 'LEASE_EXPIRED', at: now.iso
+        });
       }
       const ready = db.prepare(
         "SELECT * FROM nexus_queue_messages WHERE recipient=? AND status='QUEUED' " +
         'AND available_at<=? AND expires_at>? ' +
         "ORDER BY CASE priority WHEN 'CRITICAL' THEN 0 WHEN 'HIGH' THEN 1 WHEN 'NORMAL' THEN 2 ELSE 3 END,seq LIMIT ?"
       ).all(recipient, now.iso, now.iso, limit);
-      return ready.map(row => makeClaim(row, recipient, now, leaseSeconds));
+      const claimed = ready.map(row => makeClaim(row, recipient, now, leaseSeconds));
+      for (const item of claimed) {
+        notifyTransition({
+          kind: 'CLAIMED',
+          recipient,
+          messageId: item.message_id,
+          conversationId: item.conversation_id,
+          conversationMessageId: item.payload && item.payload.message_id,
+          sequence: item.sequence,
+          attempts: item.attempts,
+          at: now.iso
+        });
+      }
+      return claimed;
     });
   }
 
@@ -331,14 +380,23 @@ function createNexusQueue(options = {}) {
     safeRecipient(recipient);
     const now = readTime(at);
     const tokenHash = claimTokenHash(token);
-    const row = db.prepare(
-      "UPDATE nexus_queue_messages SET status='ACKNOWLEDGED',acknowledged_at=?,claimed_by=NULL," +
-      "claim_token_hash=NULL,lease_expires_at=NULL,updated_at=? " +
-      "WHERE message_id=? AND status='CLAIMED' AND claimed_by=? AND claim_token_hash=? " +
-      'AND lease_expires_at>? RETURNING *'
-    ).get(now.iso, now.iso, messageId, recipient, tokenHash, now.iso);
-    if (!row) fail('NEXUS_CLAIM_NOT_ACTIVE', 409);
-    return view(row);
+    return withImmediateTransaction(db, () => {
+      const row = db.prepare(
+        "UPDATE nexus_queue_messages SET status='ACKNOWLEDGED',acknowledged_at=?,claimed_by=NULL," +
+        "claim_token_hash=NULL,lease_expires_at=NULL,updated_at=? " +
+        "WHERE message_id=? AND status='CLAIMED' AND claimed_by=? AND claim_token_hash=? " +
+        'AND lease_expires_at>? RETURNING *'
+      ).get(now.iso, now.iso, messageId, recipient, tokenHash, now.iso);
+      if (!row) fail('NEXUS_CLAIM_NOT_ACTIVE', 409);
+      const payload = JSON.parse(row.payload_json);
+      notifyTransition({
+        kind: 'ACKNOWLEDGED', recipient, messageId: row.message_id,
+        conversationId: row.conversation_id,
+        conversationMessageId: payload && payload.message_id,
+        attempts: row.attempts, at: now.iso
+      });
+      return view(row);
+    });
   }
 
   function release(messageId, recipient, token, reason, at) {
@@ -346,26 +404,36 @@ function createNexusQueue(options = {}) {
     const now = readTime(at);
     const tokenHash = claimTokenHash(token);
     const safeReason = safeReleaseReason(reason);
-    const claimed = db.prepare(
-      "SELECT attempts,max_attempts FROM nexus_queue_messages WHERE message_id=? AND status='CLAIMED' " +
-      'AND claimed_by=? AND claim_token_hash=? AND lease_expires_at>?'
-    ).get(messageId, recipient, tokenHash, now.iso);
-    if (!claimed) fail('NEXUS_CLAIM_NOT_ACTIVE', 409);
-    const dead = claimed.attempts >= claimed.max_attempts;
-    const delay = Math.min(3600, 5 * (2 ** Math.max(0, claimed.attempts - 1)));
-    const availableAt = dead ? now.iso : new Date(now.milliseconds + delay * 1000).toISOString();
-    const row = db.prepare(
-      'UPDATE nexus_queue_messages SET status=?,available_at=?,claimed_by=NULL,claim_token_hash=NULL,' +
-      'lease_expires_at=NULL,last_error=?,updated_at=? ' +
-      "WHERE message_id=? AND status='CLAIMED' AND claimed_by=? AND claim_token_hash=? " +
-      'AND lease_expires_at>? AND attempts=? RETURNING *'
-    ).get(
-      dead ? 'DEAD_LETTER' : 'QUEUED', availableAt,
-      dead ? 'DELIVERY_ATTEMPTS_EXHAUSTED: ' + safeReason : safeReason,
-      now.iso, messageId, recipient, tokenHash, now.iso, claimed.attempts,
-    );
-    if (!row) fail('NEXUS_CLAIM_NOT_ACTIVE', 409);
-    return view(row);
+    return withImmediateTransaction(db, () => {
+      const claimed = db.prepare(
+        "SELECT attempts,max_attempts FROM nexus_queue_messages WHERE message_id=? AND status='CLAIMED' " +
+        'AND claimed_by=? AND claim_token_hash=? AND lease_expires_at>?'
+      ).get(messageId, recipient, tokenHash, now.iso);
+      if (!claimed) fail('NEXUS_CLAIM_NOT_ACTIVE', 409);
+      const dead = claimed.attempts >= claimed.max_attempts;
+      const delay = Math.min(3600, 5 * (2 ** Math.max(0, claimed.attempts - 1)));
+      const availableAt = dead ? now.iso : new Date(now.milliseconds + delay * 1000).toISOString();
+      const row = db.prepare(
+        'UPDATE nexus_queue_messages SET status=?,available_at=?,claimed_by=NULL,claim_token_hash=NULL,' +
+        'lease_expires_at=NULL,last_error=?,updated_at=? ' +
+        "WHERE message_id=? AND status='CLAIMED' AND claimed_by=? AND claim_token_hash=? " +
+        'AND lease_expires_at>? AND attempts=? RETURNING *'
+      ).get(
+        dead ? 'DEAD_LETTER' : 'QUEUED', availableAt,
+        dead ? 'DELIVERY_ATTEMPTS_EXHAUSTED: ' + safeReason : safeReason,
+        now.iso, messageId, recipient, tokenHash, now.iso, claimed.attempts,
+      );
+      if (!row) fail('NEXUS_CLAIM_NOT_ACTIVE', 409);
+      const payload = JSON.parse(row.payload_json);
+      notifyTransition({
+        kind: 'RELEASED', recipient, messageId: row.message_id,
+        conversationId: row.conversation_id,
+        conversationMessageId: payload && payload.message_id,
+        attempts: row.attempts, status: row.status,
+        reasonCode: safeReason, at: now.iso
+      });
+      return view(row);
+    });
   }
 
   function stats(recipient) {

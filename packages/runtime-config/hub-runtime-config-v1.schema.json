@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.oblivioncontrolhub.dev/hub-runtime-config-v1.schema.json",
+  "title": "Oblivion Control Hub Runtime Configuration v1",
+  "description": "Explicit per-instance local runtime configuration. Filesystem isolation and real adapter enforcement remain host responsibilities.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "instanceId",
+    "environment",
+    "paths",
+    "network",
+    "startup",
+    "integrations",
+    "inheritProcessEnvironment"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "instanceId": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 64,
+      "pattern": "^[a-z][a-z0-9-]+$"
+    },
+    "environment": {
+      "type": "string",
+      "enum": ["production", "development", "test"]
+    },
+    "paths": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dataRoot", "databaseFile", "tokenFile", "workspaceRoots"],
+      "properties": {
+        "dataRoot": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 1024,
+          "pattern": "^(?:[A-Za-z]:[\\\\/]|/)"
+        },
+        "databaseFile": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 1024,
+          "pattern": "^(?:[A-Za-z]:[\\\\/]|/)"
+        },
+        "tokenFile": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 1024,
+          "pattern": "^(?:[A-Za-z]:[\\\\/]|/)"
+        },
+        "workspaceRoots": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 1024,
+            "pattern": "^(?:[A-Za-z]:[\\\\/]|/)"
+          }
+        }
+      }
+    },
+    "network": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["host", "port"],
+      "properties": {
+        "host": { "const": "127.0.0.1" },
+        "port": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535
+        }
+      }
+    },
+    "startup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["director"],
+      "properties": {
+        "director": {
+          "type": "string",
+          "enum": ["disabled", "manual-simulation", "manual", "automatic"]
+        }
+      }
+    },
+    "integrations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["workers", "psec", "tunnel"],
+      "properties": {
+        "workers": {
+          "type": "string",
+          "enum": ["disabled", "simulation", "isolated"]
+        },
+        "psec": {
+          "type": "string",
+          "enum": ["disabled", "mock", "isolated"]
+        },
+        "tunnel": {
+          "type": "string",
+          "enum": ["disabled", "mock", "isolated"]
+        }
+      }
+    },
+    "inheritProcessEnvironment": { "const": false }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "environment": { "const": "test" } },
+        "required": ["environment"]
+      },
+      "then": {
+        "properties": {
+          "network": {
+            "type": "object",
+            "properties": { "port": { "const": 0 } }
+          },
+          "startup": {
+            "type": "object",
+            "properties": { "director": { "enum": ["disabled", "manual-simulation"] } }
+          },
+          "integrations": {
+            "type": "object",
+            "properties": {
+              "workers": { "enum": ["disabled", "simulation"] },
+              "psec": { "enum": ["disabled", "mock"] },
+              "tunnel": { "enum": ["disabled", "mock"] }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "environment": { "enum": ["production", "development"] } },
+        "required": ["environment"]
+      },
+      "then": {
+        "properties": {
+          "network": {
+            "type": "object",
+            "properties": { "port": { "type": "integer", "minimum": 1 } }
+          }
+        }
+      }
+    }
+  ],
+  "x-contract-constraints": {
+    "instance_id_must_be_unique_across_running_instances": true,
+    "database_and_token_paths_must_resolve_inside_data_root": true,
+    "database_and_token_paths_must_be_distinct": true,
+    "data_root_must_not_resolve_to_or_overlap_the_active_instance_root": true,
+    "reject_path_traversal_and_reparse_point_escapes": true,
+    "workspace_roots_must_be_explicit_and_non_overlapping_with_protected_roots": true,
+    "test_environment_requires_ephemeral_port_and_no_real_director_worker_psec_or_tunnel": true,
+    "process_environment_must_be_constructed_from_an_allowlist": true,
+    "no_credentials_are_embedded_in_configuration": true,
+    "host_must_be_loopback_only": true
+  }
+}

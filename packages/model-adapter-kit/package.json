@@ -1,0 +1,14 @@
+{
+  "name": "@oblivion-control-hub/model-adapter-kit",
+  "version": "0.1.0",
+  "description": "Provider-neutral model adapter contract and registry for Oblivion Meridian.",
+  "license": "Apache-2.0",
+  "engines": { "node": ">=22.0.0" },
+  "main": "./index.cjs",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": { "types": "./index.d.ts", "require": "./index.cjs", "default": "./index.cjs" }
+  },
+  "files": ["index.cjs", "index.d.ts", "README.md", "LICENSE"],
+  "scripts": { "test": "node --test" }
+}

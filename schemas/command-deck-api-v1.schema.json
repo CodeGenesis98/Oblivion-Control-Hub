@@ -1,0 +1,842 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/CodeGenesis98/Oblivion-Control-Hub/main/schemas/command-deck-api-v1.schema.json",
+  "title": "Command Deck API v1 response contract",
+  "description": "Provider-neutral, read-oriented Command Deck response envelopes. Owner approval commands use a separate request/receipt contract and are not ordinary UI writes.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/overviewResponse"
+    },
+    {
+      "$ref": "#/$defs/taskCollectionResponse"
+    },
+    {
+      "$ref": "#/$defs/participantCollectionResponse"
+    },
+    {
+      "$ref": "#/$defs/eventCollectionResponse"
+    },
+    {
+      "$ref": "#/$defs/approvalCollectionResponse"
+    },
+    {
+      "$ref": "#/$defs/approvalDecisionResponse"
+    },
+    {
+      "$ref": "#/$defs/errorResponse"
+    }
+  ],
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "maxLength": 40
+    },
+    "baseResponse": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "type": "integer",
+          "const": 1
+        },
+        "requestId": {
+          "$ref": "#/$defs/identifier"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "requestId"
+      ]
+    },
+    "pageInfo": {
+      "type": "object",
+      "properties": {
+        "hasMore": {
+          "type": "boolean"
+        },
+        "nextCursor": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[A-Za-z0-9._~:-]+$"
+        }
+      },
+      "required": [
+        "hasMore",
+        "nextCursor"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "hasMore": {
+                "const": true
+              }
+            },
+            "required": [
+              "hasMore"
+            ]
+          },
+          "then": {
+            "properties": {
+              "nextCursor": {
+                "type": "string"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "nextCursor": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "task": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "projectId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 80
+        },
+        "projectName": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 120
+        },
+        "agentId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 80
+        },
+        "agentName": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 120
+        },
+        "priority": {
+          "type": "string",
+          "enum": [
+            "LOW",
+            "NORMAL",
+            "HIGH",
+            "CRITICAL"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "QUEUED",
+            "RUNNING",
+            "REVIEW_REQUIRED",
+            "COMPLETED",
+            "FAILED",
+            "CANCELLED"
+          ]
+        },
+        "createdAt": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "updatedAt": {
+          "$ref": "#/$defs/timestamp"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "projectId",
+        "projectName",
+        "agentId",
+        "agentName",
+        "priority",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ],
+      "additionalProperties": false
+    },
+    "participant": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "SUPERVISOR",
+            "REASONING",
+            "WORKER",
+            "TOOL",
+            "MODEL"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "AVAILABLE",
+            "IDLE",
+            "RUNNING",
+            "WAITING_APPROVAL",
+            "OFFLINE",
+            "DISABLED"
+          ]
+        },
+        "role": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "lastSeenAt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "kind",
+        "status",
+        "role",
+        "lastSeenAt"
+      ],
+      "additionalProperties": false
+    },
+    "event": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "TASK_CREATED",
+            "TASK_STATUS_CHANGED",
+            "APPROVAL_REQUESTED",
+            "APPROVAL_DECIDED",
+            "PARTICIPANT_CONNECTED",
+            "PARTICIPANT_DISCONNECTED",
+            "CHECKPOINT_CREATED",
+            "SYSTEM_NOTICE"
+          ]
+        },
+        "actorLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "taskId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 80
+        },
+        "occurredAt": {
+          "$ref": "#/$defs/timestamp"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "actorLabel",
+        "message",
+        "taskId",
+        "occurredAt"
+      ],
+      "additionalProperties": false
+    },
+    "approval": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "taskId": {
+          "$ref": "#/$defs/identifier"
+        },
+        "agentName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "preview": {
+          "type": "object",
+          "properties": {
+            "entries": {
+              "type": "array",
+              "maxItems": 20,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+                  "value": { "type": "string", "maxLength": 500 }
+                },
+                "required": ["label", "value"],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": ["entries"],
+          "additionalProperties": false
+        },
+        "operation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "resource": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "risk": {
+          "type": "string",
+          "enum": [
+            "LOW",
+            "MEDIUM",
+            "HIGH",
+            "CRITICAL"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "PENDING",
+            "APPROVED",
+            "DENIED",
+            "EXPIRED",
+            "CANCELLED"
+          ]
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "payloadHash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "policyVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "createdAt": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "expiresAt": {
+          "$ref": "#/$defs/timestamp"
+        }
+      },
+      "required": [
+        "id",
+        "taskId",
+        "agentName",
+        "summary",
+        "preview",
+        "operation",
+        "resource",
+        "risk",
+        "status",
+        "revision",
+        "payloadHash",
+        "policyVersion",
+        "createdAt",
+        "expiresAt"
+      ],
+      "additionalProperties": false
+    },
+    "overviewData": {
+      "type": "object",
+      "properties": {
+        "generatedAt": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "counts": {
+          "type": "object",
+          "properties": {
+            "queuedTasks": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "runningTasks": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "reviewRequiredTasks": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "completedTasks": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "failedTasks": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "cancelledTasks": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "pendingApprovals": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "onlineParticipants": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "queuedTasks",
+            "runningTasks",
+            "reviewRequiredTasks",
+            "completedTasks",
+            "failedTasks",
+            "pendingApprovals",
+            "onlineParticipants"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "generatedAt",
+        "counts"
+      ],
+      "additionalProperties": false
+    },
+    "collectionData": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "maxItems": 100
+        },
+        "page": {
+          "$ref": "#/$defs/pageInfo"
+        }
+      },
+      "required": [
+        "items",
+        "page"
+      ],
+      "additionalProperties": false
+    },
+    "overviewResponse": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/baseResponse"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "data": {
+              "$ref": "#/$defs/overviewData"
+            }
+          },
+          "required": [
+            "data"
+          ]
+        }
+      ],
+      "unevaluatedProperties": false,
+      "type": "object"
+    },
+    "taskCollectionResponse": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/baseResponse"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "data": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/collectionData"
+                },
+                {
+                  "properties": {
+                    "items": {
+                      "items": {
+                        "$ref": "#/$defs/task"
+                      },
+                      "type": "array"
+                    }
+                  }
+                }
+              ],
+              "unevaluatedProperties": false,
+              "type": "object"
+            }
+          },
+          "required": [
+            "data"
+          ]
+        }
+      ],
+      "unevaluatedProperties": false,
+      "type": "object"
+    },
+    "participantCollectionResponse": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/baseResponse"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "data": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/collectionData"
+                },
+                {
+                  "properties": {
+                    "items": {
+                      "items": {
+                        "$ref": "#/$defs/participant"
+                      },
+                      "type": "array"
+                    }
+                  }
+                }
+              ],
+              "unevaluatedProperties": false,
+              "type": "object"
+            }
+          },
+          "required": [
+            "data"
+          ]
+        }
+      ],
+      "unevaluatedProperties": false,
+      "type": "object"
+    },
+    "eventCollectionResponse": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/baseResponse"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "data": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/collectionData"
+                },
+                {
+                  "properties": {
+                    "items": {
+                      "items": {
+                        "$ref": "#/$defs/event"
+                      },
+                      "type": "array"
+                    }
+                  }
+                }
+              ],
+              "unevaluatedProperties": false,
+              "type": "object"
+            }
+          },
+          "required": [
+            "data"
+          ]
+        }
+      ],
+      "unevaluatedProperties": false,
+      "type": "object"
+    },
+    "approvalCollectionResponse": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/baseResponse"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "data": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/collectionData"
+                },
+                {
+                  "properties": {
+                    "items": {
+                      "items": {
+                        "$ref": "#/$defs/approval"
+                      },
+                      "type": "array"
+                    }
+                  }
+                }
+              ],
+              "unevaluatedProperties": false,
+              "type": "object"
+            }
+          },
+          "required": [
+            "data"
+          ]
+        }
+      ],
+      "unevaluatedProperties": false,
+      "type": "object"
+    },
+    "errorResponse": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/baseResponse"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "error": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "enum": [
+                    "UNAUTHENTICATED",
+                    "FORBIDDEN",
+                    "NOT_FOUND",
+                    "VALIDATION_ERROR",
+                    "CONFLICT",
+                    "EXPIRED",
+                    "RATE_LIMITED",
+                    "UNAVAILABLE",
+                    "INTERNAL_ERROR"
+                  ]
+                },
+                "message": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                },
+                "retryable": {
+                  "type": "boolean"
+                },
+                "fieldErrors": {
+                  "type": "array",
+                  "maxItems": 20,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "field": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 120
+                      },
+                      "code": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      },
+                      "message": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 240
+                      }
+                    },
+                    "required": [
+                      "field",
+                      "code",
+                      "message"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "code",
+                "message",
+                "retryable"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "error"
+          ]
+        }
+      ],
+      "unevaluatedProperties": false,
+      "type": "object"
+    },
+    "approvalDecisionRequest": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "type": "integer",
+          "const": 1
+        },
+        "decision": {
+          "type": "string",
+          "enum": [
+            "APPROVE",
+            "DENY"
+          ]
+        },
+        "expectedPayloadHash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "expectedPolicyVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "expectedRevision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{32,64}$"
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "decision",
+        "expectedPayloadHash",
+        "expectedPolicyVersion",
+        "expectedRevision",
+        "idempotencyKey"
+      ],
+      "additionalProperties": false
+    },
+    "approvalDecisionResponse": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/baseResponse"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "data": {
+              "type": "object",
+              "properties": {
+                "approvalId": {
+                  "$ref": "#/$defs/identifier"
+                },
+                "decisionId": {
+                  "$ref": "#/$defs/identifier"
+                },
+                "decision": {
+                  "type": "string",
+                  "enum": [
+                    "APPROVED",
+                    "DENIED"
+                  ]
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 2147483647
+                },
+                "recordedAt": {
+                  "$ref": "#/$defs/timestamp"
+                },
+                "replayed": {
+                  "type": "boolean"
+                },
+                "dispatchStatus": {
+                  "type": "string",
+                  "const": "NOT_DISPATCHED"
+                }
+              },
+              "required": [
+                "approvalId",
+                "decisionId",
+                "decision",
+                "revision",
+                "recordedAt",
+                "replayed",
+                "dispatchStatus"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "data"
+          ]
+        }
+      ],
+      "unevaluatedProperties": false,
+      "type": "object"
+    }
+  },
+  "x-contract-constraints": {
+    "maximum_page_size": 100,
+    "maximum_error_message_characters": 500,
+    "opaque_cursor_is_not_authorization": true,
+    "approval_preview_requires_server_side_redaction": true,
+    "approval_preview_render_as_text": true,
+    "approval_command_requires_owner_session": true,
+    "approval_command_is_not_dispatch": true,
+    "note": "The response schema is an API data contract, not an authentication, authorization, privacy, or execution boundary. Runtime validation and permission checks remain mandatory. Preview strings require server-side allowlisting/redaction and must be rendered as text; this schema is not DLP."
+  }
+}

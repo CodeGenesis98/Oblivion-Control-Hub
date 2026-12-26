@@ -52,7 +52,9 @@ The reference validator rejects common secret-assignment markers and Bearer-toke
 
 ## Responsibility boundaries
 
-This package only validates and normalizes checkpoint input and computes a canonical state hash. It does not create database tables, persist checkpoints, allocate sequences/IDs, confirm source-run/operation-receipt ownership, append events, assess recovery, authorize execution or dispatch workers. These are service-layer responsibilities and require their own repository, authorization, idempotency and recovery tests.
+This package validates and normalizes checkpoint input, computes a canonical state hash, and verifies a persisted record by re-normalizing its stored JSON and comparing the recomputed digest with the recorded SHA-256 value. The verifier also requires the stored JSON to match the canonical normalized JSON byte-for-byte; malformed, non-canonical or mismatched records fail closed. It does not create database tables, persist checkpoints, allocate sequences/IDs, confirm source-run/operation-receipt ownership, append events, assess recovery, authorize execution or dispatch workers. These are service-layer responsibilities and require their own repository, authorization, idempotency and recovery tests.
+
+The digest is an integrity consistency check, not an authenticated signature or MAC. It can detect accidental corruption or content changes when the recorded digest remains unchanged. It cannot prove who created a record or prevent a local actor with database write access from replacing both the content and its digest.
 
 In particular, checkpoint fields such as SAFE_READ_ONLY or IDEMPOTENT_ONLY are declared intent/policy metadata. They are not approvals. A resume recommendation must never authorize adapter dispatch by itself.
 

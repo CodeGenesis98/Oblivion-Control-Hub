@@ -1,78 +1,105 @@
-# Project Roadmap
+# Oblivion Control Hub — Public Product Roadmap
 
-This roadmap describes the intended public product. A checked item must represent verified implementation in this repository, not a local-only prototype or an approved design.
+**Last reviewed:** 2026-12-26
 
-## Phase 0 — Repository and architecture foundation
-- [x] Create the public repository with Apache-2.0 licensing.
-- [x] Establish project boundaries and security guidance.
-- [x] Record the initial local-first control-plane architecture.
-- [x] Approve the product component vocabulary and peer-collaboration direction.
-- [ ] Define the remaining versioned domain entities and event contracts.
-- [x] Publish the first public message contract: Nexus Message Envelope v1 schema and semantics. Draft 2020-12 validation, 62 shared positive/negative/runtime-boundary vectors and private implementation parity pass. Clean-checkout Node 22.24.0 and 24.23.0 each pass all 140 tests; GitHub Actions run 49894185194 completed successfully on both Node 22 and Node 24.
-- [x] Configure clean-checkout GitHub Actions for Node 22 and 24. GitHub Actions run 49894185194 completed successfully; both matrix jobs passed checkout, setup, `npm ci` and `npm test`.
-- [x] Build the first reusable Nexus envelope validator/normalizer package. Dependency-free `@oblivion-control-hub/nexus-envelope@0.1.0` packs as six intended files, installs in a separate consumer on Node 22, and passes API/security-boundary smoke tests. The full contract suite passes 140/140 on Node 22/24; npm audit reports zero vulnerabilities. Registry publication is a separate release gate and has intentionally not occurred.
-- [x] Define the portable Chronicle Checkpoint v1 input contract and reference validator. The merged zero-runtime-dependency `@oblivion-control-hub/chronicle-contract@0.1.0` contains the Draft 2020-12 schema, CommonJS API and TypeScript declarations. Its 22 focused tests pass on Node 22/24; GitHub Actions run 49903445472 passed both matrix jobs. Persistence, sequence allocation, source-run/receipt ownership, recovery assessment and dispatch authorization remain explicitly outside this package. Registry publication is a separate release gate.
-- [ ] Define threat model, trust boundaries, abuse cases and worker isolation requirements.
-- [ ] Select the first implementation stack through a minimal end-to-end prototype.
+**Status:** experimental Public Core; no production release is declared.
 
-## Phase 1 — Durable local foundation
-- [ ] SQLite-backed task, participant, workspace, decision and event records.
-- [~] **Nexus SQLite Queue v1:** merged on public `main` in PR #10 as `c6ea1c7e843f9d8b4caf6d22871d321cfcc47f41`. The standalone host-injected package consumes the canonical Nexus Envelope validator and includes namespaced schema versioning, idempotent enqueue, recipient listing, priority batch claims, strict cursor claims, hashed leases, conditional token-bound ACK/release, retry/backoff, expiry and dead-letter behavior. Twenty-one focused tests pass on Node 22/24; clean-checkout public suites pass 197/197, `npm audit` reports zero vulnerabilities, and GitHub Actions run 49912317242 passed both matrix jobs. Separate Node 22/24 consumer installs pass. Still outstanding: integration with the live Hub/legacy DB and Director receipt/cursor service, explicit legacy queue migration and registry publication.
-- [ ] **Archive:** canonical local persistence and schema migrations.
-- [~] **Chronicle contract:** portable checkpoint input schema and deterministic state-hash validator are implemented in `@oblivion-control-hub/chronicle-contract@0.1.0` (merged in `d0c9c436e3931b8cb18e288dc45f2f4b2746e853`). Persistence, append-only sequencing, receipt reconciliation and recovery orchestration remain service-layer work. The complete project progress ledger is not implemented.
-- [ ] Restart recovery and idempotency tests.
+This roadmap describes the intended product, not the private operating state of any one installation. Implementation, test, platform and release status must be reported separately.
 
-## Phase 2 — The Director and supervised execution
-- [ ] Persistent local coordinator service and lifecycle management.
-- [ ] Task creation, assignment, cancellation, completion and recovery.
-- [ ] **Aegis:** capability-based, deny-by-default policy engine.
-- [ ] Owner approval workflow for elevated, destructive or external side effects.
-- [ ] **Atlas:** workspace-scoped filesystem access.
-- [ ] **Forge:** first isolated worker with process limits, cancellation and timeout handling.
-- [ ] Integration tests for authorization boundaries and worker isolation.
+## 1. Product model
 
-## Phase 3 — Meridian and context lifecycle
-- [ ] Provider-neutral model adapter contract.
-- [ ] **Meridian:** model routing, context assembly and usage/cost accounting.
-- [ ] Per-task, per-provider, per-day and global budgets with hard stops.
-- [ ] Compact task packets, progressive retrieval, hashes and delta delivery.
-- [ ] Caching, deduplication, bounded retries and circuit breakers.
-- [ ] Checkpoint-based session rotation and context-budget tests.
+Oblivion is one product with two coordinated layers:
 
-## Phase 4 — Participant collaboration
-- [ ] **Conduit:** feasibility proof for a supported, authenticated, bidirectional participant bridge.
-- [ ] Structured participant messages through Nexus in both directions.
-- [ ] Independent collaboration modes: Level 3 Continuous, Level 2 Event-driven and Level 1 On-demand.
-- [ ] Optional, observable fallback and replay after reconnect.
-- [ ] Bounded consultation/review workflow and owner escalation.
-- [ ] Prove that local work continues during browser, model and network outages.
+- **Public Core:** generic installable application source, runtime, UI, contracts, adapters, schemas, packaging and tests.
+- **Personal Local Layer:** per-install projects, preferences, databases, identities, credentials, vault associations, browser profiles, sessions and private extensions.
 
-## Phase 5 — Command Deck and extensibility
-- [ ] **Command Deck:** dashboard for tasks, participants, approvals, governance and activity.
-- [ ] **WebPilot:** interactive browser agent behind a governed adapter.
-- [x] Deliver the first portable Adapter Kit reference package: seven-method adapter contract, bounded/minimized task packet and simulation-only reference adapter. Fourteen dedicated tests pass on Node 22/24; the 154-test clean-checkout public suite, npm audit (zero vulnerabilities) and isolated consumer installs pass locally. PR #6 is merged as `2248ee9aa7bbbb4a52614b9a9ba8993e443b5c43`; post-merge GitHub Actions run `49900692868` passed both Node 22 and 24. This is not yet a full Adapter SDK, OS isolation layer or provider/platform adapter suite; registry publication is a separate release gate.
-- [ ] Import/export and local backup/restore.
-- [ ] Optional remote model/provider integrations.
-- [ ] Packaging, update strategy and release automation.
+The Personal Local Layer is data/configuration for the same product, not a second application codebase. Reusable features must be promoted into the Public Core; installation-specific state must never enter source control.
 
-## Release gates
+## 2. Public foundation currently present
 
-A feature is not complete until tests pass in this public repository, permission boundaries are reviewed, failure and recovery behavior are tested, and documentation is updated. A local-only implementation or an approved architecture must never be represented as a public implementation or security guarantee.
+The current repository contains the following reusable source packages and contracts:
 
-## Product vocabulary
+- Adapter Kit and Nexus message-envelope contracts.
+- Nexus SQLite Queue package for durable message delivery, bounded leases, acknowledgement and replay.
+- Chronicle Checkpoint contract and validator.
+- Hub Storage Schema package with versioned fresh-install migrations.
+- Model Adapter Kit for provider-neutral model integration.
+- Personal Local Layer package for per-install profile and bounded non-secret state.
+- Runtime Config package for validated instance configuration and Windows path inspection primitives.
+- Schemas, examples and contract tests for the public interfaces.
+- A Command Deck UI prototype, explicitly not a complete application or production integration.
 
-Use the approved names consistently in product-facing material:
+The presence of a package does not imply that every subsystem using it is integrated into a distributable runtime.
 
-- **The Director** — persistent Supervisor / control plane.
-- **Nexus** — Local Message Bus.
-- **Archive** — Shared Local Memory.
-- **Chronicle** — Project Progress Ledger.
-- **Meridian** — Model Gateway.
-- **Aegis** — Policy & Permission Engine.
-- **Forge** — Worker Runtime.
-- **Atlas** — Workspace Manager.
-- **Conduit** — participant bridge.
-- **Command Deck** — Operations Center.
-- **WebPilot** — interactive browser agent.
+## 3. Capability status
 
-Keep stable technical identifiers in code and APIs unless a separate migration is reviewed and tested. See [Agent Collaboration Architecture](docs/architecture/agent-collaboration.md) for the full design.
+| Capability | Current status | Next evidence required |
+|---|---|---|
+| Versioned public contracts | Implemented in repository | Compatibility and clean-checkout CI |
+| Nexus delivery queue | Implemented as a reusable package | Host integration and live recovery acceptance |
+| Chronicle checkpoint validation | Implemented as a reusable package | Host-owned persistence and recovery integration |
+| Hub storage schema | Implemented as a reusable package | Fresh-install and upgrade lifecycle in the packaged runtime |
+| Model adapter boundary | Implemented as a reusable package | Provider adapters, routing policy and measured fallback behavior |
+| Personal Local Layer primitives | Implemented as a reusable package | Secure data-root creation, migration, backup and recovery in the installer |
+| Runtime configuration and path validation | Implemented as a reusable package | Full Host lifecycle and supported-platform verification |
+| Command Deck | UI prototype | Live API integration, accessibility and end-to-end user workflows |
+| General agent registry and Conduit | Architecture defined; generic runtime promotion remains open | Per-install configurable identities, isolated credentials and real claim/reply/replay tests |
+| Credential Provider / KeePassXC | Architecture defined; integration not implemented | Provider contract, Broker, Windows Named Pipe proof, exact-origin controls and secret-safe fill |
+| Browser operations | Architecture defined; integration not implemented | Restricted Browser Adapter, session ownership, Owner Monitor and isolated concurrency tests |
+| Installer and updater | Not implemented | Signed package, update/rollback, data preservation and clean-machine acceptance |
+
+## 4. Active development order
+
+### Phase A — Public contracts and portable foundations
+
+Maintain the existing versioned packages, schemas and tests. Keep migrations immutable after release, and preserve compatibility across supported Node.js versions and operating systems.
+
+### Phase B — Generic Host runtime
+
+Promote the reusable runtime composition into the Public Core only after installation-specific identities and settings are removed from source. The runtime must accept injected storage, configuration, credential and provider interfaces; bind only to a validated local listener; and implement health, readiness, orderly shutdown, crash recovery and data-root ownership.
+
+### Phase C — Agent collaboration and orchestration
+
+Build a configurable participant registry and one shared collaboration flow:
+
+- Hub Conversations is the canonical durable Owner-visible transcript.
+- Nexus is the single durable delivery queue.
+- Conduit is the bounded participant transport.
+- The manager/control plane is distinct from executable agent participants.
+- Each installation provisions its own identities and credentials outside source control.
+- Claims, replies, queue acknowledgement, transcript state and audit must have defined atomicity and idempotent replay behavior.
+
+Do not enable unattended or consequential execution until identity, permission, recovery and end-to-end acceptance gates pass.
+
+### Phase D — Model and tool interoperability
+
+Keep inference providers, agent participants and tools as separate replaceable adapter classes. Route work according to task capability, privacy policy, availability, cost and measured quality. A local-only request must not silently fall back to a remote or paid provider.
+
+### Phase E — Local credentials and browser operations
+
+Implement the public Credential Provider contract and a local-only Credential Broker. KeePassXC is an optional provider; kpx is an experimental upstream candidate, not an accepted production dependency. Do not fork it unless a concrete, tested upstream defect requires a maintainable patch.
+
+Build browser support behind a provider-neutral adapter. Browser identities, persistent storage, credentials and sessions remain in each installation's Personal Local Layer. Raw cookies, passwords, recovery codes and tokens must never enter agent context, transcripts or normal logs.
+
+### Phase F — Distribution and release
+
+Produce a clean-installable application with a separately provisioned Personal Local Layer, safe update/rollback, signed artifacts, dependency/license inventory, migration and backup recovery, accessibility testing and a documented support matrix.
+
+## 5. Release acceptance gates
+
+A public release requires all applicable gates:
+
+1. Clean-checkout install and deterministic test suite on the supported runtime matrix.
+2. Generic configuration; no installation-specific identities, paths, credentials, endpoints or project state in source.
+3. Dependency provenance, license compatibility, notices and vulnerability review.
+4. Owner authentication, least-privilege permissions and fail-closed behavior for invalid or expired credentials.
+5. Data-root isolation, backup/restore and restart/crash recovery tests using disposable data.
+6. No secret leakage through prompts, transcripts, logs, CLI arguments, environment variables, test output or CI artifacts.
+7. End-to-end tests for every feature described as live or supported.
+8. Signed package, update/rollback and clean-machine verification before distribution claims.
+
+## 6. Explicit non-claims
+
+The current repository state is not a production-ready Hub, installer, updater, unattended agent platform, Credential Broker, browser-session manager or credential auto-fill product. Architecture documents and prototypes are design/implementation inputs, not evidence that these gates have passed.
+
+Keep this roadmap focused on the public product. Per-install configuration, credentials, operational logs and private checkpoints belong outside the repository.
